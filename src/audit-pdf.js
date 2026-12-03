@@ -156,6 +156,26 @@ function requestQueueReportLines(requests, generatedAt, hasMap = false) {
   return lines;
 }
 
+function nerisApparatusReportLines(report, hasMap = false) {
+  const lines=[{kind:'request-title',text:'NERIS Apparatus Report',size:17,gap:28},...(hasMap?[{kind:'map',text:'',size:0,gap:252}]:[])];
+  const addGrid=(title,columns,rows)=>{lines.push({kind:'spacer',text:'',gap:20},{kind:'section',text:title,size:13,gap:36},{kind:'report-grid',cells:columns,header:true,size:10,gap:21});for(const row of rows)lines.push({kind:'report-grid',cells:row,size:10,gap:20});};
+  addGrid('REPORT SUMMARY',['Measure','Value'],[['Incident origin / address',report.incidentAddress||'Not recorded'],['Selected apparatus types',(report.selectedApparatusTypes||[]).join(', ')||'None recorded'],['Selected discovery rings',(report.selectedRingsMiles||[]).map(value=>`${value} miles`).join(', ')||'None recorded'],['Ranked apparatus results',report.resultCount??report.rows?.length??0],['Unique stations',report.uniqueStationCount??report.routes?.length??0],['Generated',new Date(report.generatedAt||Date.now()).toLocaleString()]]);
+  lines.push({kind:'spacer',text:'',gap:20},{kind:'section',text:'ROUTE KEY BY UNIQUE STATION',size:13,gap:36});
+  for(const route of report.routes||[]){
+    lines.push({kind:'resource-heading',text:`Map station ${route.mapStationNumber} - ${route.stationName}`,size:11,gap:24},{kind:'report-grid',cells:['Field','Value'],header:true,size:10,gap:21});
+    for(const [label,value] of [['Route',route.distanceLabel],['Station address',route.stationAddress],['Station ID',route.stationId]])for(const [index,part] of wrap(value||'Not recorded',62).entries())lines.push({kind:'report-grid',cells:[index?'':label,part],size:10,gap:20});
+  }
+  lines.push({kind:'spacer',text:'',gap:20},{kind:'section',text:'RANKED APPARATUS DETAIL',size:13,gap:36});
+  for(const row of report.rows||[]){
+    lines.push({kind:'resource-heading',text:`Rank ${row.rank} | Map station ${row.mapStationNumber} | ${row.unitDesignation}`,size:11,gap:24},{kind:'report-grid',cells:['Field','Value'],header:true,size:10,gap:21});
+    const fields=[['Rank',row.rank],['Map station number',row.mapStationNumber],['Unit designation',row.unitDesignation],['NERIS unit ID',row.nerisUnitId],['Apparatus type',row.apparatusType],['Owning department',row.owningDepartment],['Station name',row.stationName],['Station address',row.stationAddress],['Straight-line miles',row.straightLineMiles==null?'Not recorded':row.straightLineMiles.toFixed(1)],['Driving miles',row.drivingMiles==null?'Not recorded':row.drivingMiles.toFixed(1)],['Driving minutes',row.drivingMinutes==null?'Not recorded':Math.round(row.drivingMinutes)],['Discovery ring',row.ringMiles==null?'Not recorded':`${row.ringMiles} miles`],...(row.dedicatedStaffing?[['Dedicated staffing',row.dedicatedStaffing]]:[]),['Station ID',row.stationId],['Unit ID',row.unitId],['Availability warning',row.availabilityWarning]];
+    for(const [label,value] of fields)for(const [index,part] of wrap(value??'Not recorded',62).entries())lines.push({kind:'report-grid',cells:[index?'':label,part],size:10,gap:20});
+  }
+  lines.push({kind:'spacer',text:'',gap:20},{kind:'section',text:'AVAILABILITY NOTICE',size:13,gap:36});
+  for(const part of wrap(report.availabilityWarning||'',82))lines.push({kind:'report-note',text:part,size:10,gap:16});
+  return lines;
+}
+
 function requestReportLines(request, generatedAt, approver) {
   const fields = [
     ['Request title', request.RequestTitle], ['Incident', request.IncidentName], ['Requestor', request.Requestor],
@@ -334,4 +354,10 @@ export function buildFacilityReportPdf(facility = {}, generatedAt = new Date(), 
 export function buildRequestQueueReportPdf(requests = [], generatedAt = new Date(), brandingInput = {}) {
   const hasMap=Boolean(brandingInput.mapImage?.bytes?.length);
   return buildPdf(requestQueueReportLines(requests,generatedAt,hasMap),brandingInput,'REQUEST QUEUE REPORT');
+}
+
+
+export function buildNerisApparatusReportPdf(report = {}, brandingInput = {}) {
+  const hasMap=Boolean(brandingInput.mapImage?.bytes?.length);
+  return buildPdf(nerisApparatusReportLines(report,hasMap),brandingInput,'NERIS APPARATUS REPORT');
 }
