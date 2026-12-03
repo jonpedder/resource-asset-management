@@ -23,7 +23,7 @@ test('uses a lossless 2400x980 intermediate and high-quality aspect-compatible J
   assert.equal(NERIS_REPORT_MAP_HEIGHT, 980);
   assert.equal(NERIS_REPORT_FINAL_WIDTH / NERIS_REPORT_FINAL_HEIGHT, NERIS_REPORT_ASPECT.width / NERIS_REPORT_ASPECT.height);
   assert.equal(NERIS_REPORT_JPEG_QUALITY, 0.98);
-  assert.match(appSource, /takeScreenshot\(\{width:NERIS_REPORT_MAP_WIDTH,height:NERIS_REPORT_MAP_HEIGHT,format:'png'\}\)/);
+  assert.match(appSource, /takeScreenshot\(reportMapScreenshotOptions\('png'\)\)/);
   assert.match(moduleSource, /canvas\.toBlob\([\s\S]*'image\/jpeg',\s*NERIS_REPORT_JPEG_QUALITY/);
   assert.match(moduleSource, /requires a lossless PNG screenshot/);
 });

@@ -59,6 +59,7 @@ Workflow actions are enabled only when the linked job exists, its request Global
 ## Reports and exports
 
 - **Resource Report PDF:** current map, regional staging-hub totals, resource-kind totals, and NIMS category/kind/type totals.
+- **High-resolution report maps:** Resource Report, Resource Summary, Resource Summary by Location, Facility Report, Request Queue Report, and Request Approval Audit History PDF maps use an exact 2400×980 JPEG source capture. NERIS Apparatus Report uses an exact 2400×980 lossless PNG source capture, then adds its legend, scale, and attribution in the existing 2430×990 annotated final JPEG composition.
 - **NERIS Apparatus Report PDF:** enabled after apparatus discovery ranks at least one result. It snapshots the current incident/search context and ranked list without rerunning discovery. The high-resolution map includes every selected geodesic search ring, readable ring/route/station labels, deduplicated gold routes, numbered NERIS station icons, the incident marker, a CA Security Ops legend, dynamic rounded-mile scale bar, and basemap attribution. The report also includes the route key, result/station counts, and full details for every ranked unit. Map layers, basemap, popup, selection, and viewpoint are restored even if export fails.
 - **Audit History CSV:** spreadsheet-ready selected-request metadata and Workflow Manager audit events.
 - **Audit History PDF:** selected request, movement map, workflow history, comments, personas, page numbers, and generation details.

@@ -66,5 +66,5 @@ test('wires header counts to the unscoped Department and raw Station layers', as
   assert.match(settings, /full-layer NERIS department and station totals/);
   assert.match(guide, /full-layer NERIS department and station totals/);
   assert.match(index, /styles\/app\.css\?v=20261115-1/);
-  assert.match(index, /src\/app\.js\?v=20261116-1/);
+  assert.match(index, /src\/app\.js\?v=20261118-1/);
 });

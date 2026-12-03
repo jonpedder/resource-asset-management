@@ -183,7 +183,7 @@ test('static integration covers every NERIS popup, department ID propagation, sa
     assert.match(text, /phone(?: and |\/)email/i);
     assert.match(text, /operational availability/i);
   }
-  assert.match(index, /app\.js\?v=20261116-1/);
+  assert.match(index, /app\.js\?v=20261118-1/);
   assert.match(index, /app\.css\?v=20261115-1/);
   assert.match(app, /neris-contact\.js\?v=20261113-2/);
   assert.match(reference, /neris-contact\.js\?v=20261113-2/);

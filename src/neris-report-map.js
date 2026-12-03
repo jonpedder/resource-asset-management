@@ -1,10 +1,11 @@
 import { NERIS_STATION_ICON_URL } from './neris-symbols.js?v=20261112-1';
+import { REPORT_MAP_CAPTURE_HEIGHT, REPORT_MAP_CAPTURE_WIDTH, REPORT_MAP_JPEG_QUALITY } from './report-map-quality.js?v=20261118-1';
 
-export const NERIS_REPORT_MAP_WIDTH = 2400;
-export const NERIS_REPORT_MAP_HEIGHT = 980;
+export const NERIS_REPORT_MAP_WIDTH = REPORT_MAP_CAPTURE_WIDTH;
+export const NERIS_REPORT_MAP_HEIGHT = REPORT_MAP_CAPTURE_HEIGHT;
 export const NERIS_REPORT_FINAL_WIDTH = 2430;
 export const NERIS_REPORT_FINAL_HEIGHT = 990;
-export const NERIS_REPORT_JPEG_QUALITY = 0.98;
+export const NERIS_REPORT_JPEG_QUALITY = REPORT_MAP_JPEG_QUALITY;
 export const NERIS_REPORT_ASPECT = Object.freeze({ width: 540, height: 220 });
 export const NERIS_REPORT_LEGEND_ENTRIES = Object.freeze([
   'Incident',
