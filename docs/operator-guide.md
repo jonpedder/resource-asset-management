@@ -62,7 +62,7 @@ Workflow actions are enabled only when the linked job exists, its request Global
 - **NERIS Apparatus Report PDF:** enabled after apparatus discovery ranks at least one result. It snapshots the current incident/search context and ranked list without rerunning discovery. The high-resolution map includes every selected geodesic search ring, readable ring/route/station labels, deduplicated gold routes, numbered NERIS station icons, the incident marker, a CA Security Ops legend, dynamic rounded-mile scale bar, and basemap attribution. The report also includes the route key, result/station counts, and full details for every ranked unit. Map layers, basemap, popup, selection, and viewpoint are restored even if export fails.
 - **Audit History CSV:** spreadsheet-ready selected-request metadata and Workflow Manager audit events.
 - **Audit History PDF:** selected request, movement map, workflow history, comments, personas, page numbers, and generation details.
-- **Help PDF:** complete branded Help & How-to guide with current interface illustrations and report samples.
+- **Help PDF:** complete branded Help & How-to guide with current interface illustrations, all three annotated NERIS workflow screenshots, and report samples.
 
 PDFs use the configured agency name, subtitle, colors, and logo, with an EOC fallback mark. They download directly without a print dialog.
 
@@ -84,7 +84,23 @@ Workflow Manager is authoritative. Never edit `RequestStatus` to simulate comple
 
 Persona filters are convenience views, not authorization. ArcGIS group membership and Workflow Manager roles enforce access.
 
+## NERIS authoritative source
+
+NERIS reference and apparatus workflows use the authoritative [NERIS Public Fire Departments FeatureServer root](https://services5.arcgis.com/lPbcyJOcoLyZmvo6/arcgis/rest/services/NERIS%20Public%20Fire%20Departments/FeatureServer) and its [ArcGIS Online portal item](https://www.arcgis.com/home/item.html?id=0ac459746be44023a1b33ba00bb5f628).
+
+- Sublayer **0 Departments** supplies department reference features and owning-agency contact fields.
+- Sublayer **1 Stations** supplies station locations used by station search and apparatus discovery.
+- These public reference records support discovery and contact lookup; they do not verify availability, commitment, or dispatch status.
+
 ## Use the NERIS Department reference layer
+
+1. Open the single **Search addresses and NERIS** control. Standard address/place search is the default source.
+2. Open the Search source dropdown and choose **NERIS Fire Departments** or **NERIS Fire Stations**. Search Departments by name, NERIS ID, city, state, or ZIP; search Stations by station name, NERIS ID, street address, city, state, or ZIP.
+3. Choose a result to navigate to the feature and open its popup. Department results use the shield/flame icon; station results use the building/garage icon.
+4. Open **Layers** and toggle **NERIS Fire Departments** for map display. Open **Legend** to interpret the scale-aware Department / HQ and Fire Station symbology. Search works even when the reference/discovery layers are off.
+5. Review the popup contact block, which is resolved live from the owning Department record. **Open official department website** appears only for a safely valid HTTP/HTTPS URL. Phone and email links appear only when safely valid values are published.
+
+Additional reference behavior:
 
 - Open **Layers** and turn on **NERIS Fire Departments** when department boundaries or locations are needed. It starts off to keep the operational map uncluttered.
 - Open the single **Search addresses and NERIS** tool in the map's top-right tool stack. Address/place search is active by default and behaves like the standard portal locator. Use the small source dropdown in the Search control to switch to **NERIS Fire Departments** or **NERIS Fire Stations**; there is no separate NERIS search control.
@@ -104,4 +120,52 @@ Persona filters are convenience views, not authorization. ArcGIS group membershi
 6. After results render, **Reports > NERIS Apparatus Report** becomes available. Select **PDF** to export exactly the current ranking and incident/search context. Station routes appear once even when several apparatus units share a station; every ranked unit still appears in report detail. The map fits every selected ring, route, station, and incident; rings remain below routes and stations. Use the embedded legend and dynamic miles scale to interpret the high-resolution map.
 7. Select a candidate to draw its already-solved route above the rings, zoom to only the route/station/incident, open the station-anchored apparatus popup, and open the existing ICS 213RR form. Selecting another card replaces the route and popup. Select the active card again to clear the route and endpoints, close the popup, retain the search results, and return to the exact map view from before selection. Switching inventory tabs or clearing the request also clears this selection safely.
 
-NERIS is discovery data, not an availability system. Every candidate and saved request states: **Availability unverified — contact the owning agency.** Operators must contact the owning agency before treating apparatus as committed. NERIS requests move through the same approval workflow, but deployment/return records never change the local Resources inventory.
+NERIS is discovery data, not an availability system. Every candidate and saved request states: **Availability unverified — contact the owning agency.** Operators must contact the owning agency before treating apparatus as committed.
+
+## Submit and approve a NERIS ICS 213RR request
+
+1. Select a ranked unit to display its route and station-anchored popup.
+2. Open the **ICS 213RR request**, review the apparatus, station, owning department, incident, route, and warning, then complete required request and justification fields.
+3. Submit and wait for the request/Workflow Manager link to verify. The request is workflow-ready only when `IntegrationState=Linked` and `WFMJobId` is populated.
+4. In Request Approval, complete Logistics review and the approving-authority decision before sourcing or commitment. Continue through mobilization, deployment, demobilization, return, and closeout as applicable.
+5. Contact the owning agency outside the app to verify availability. NERIS requests use the same Workflow Manager approval lifecycle, but deployment/return records never change local Resources inventory.
+
+## Produce the NERIS Apparatus Report
+
+1. Run discovery and retain at least one ranked result.
+2. Open **Reports**, select **NERIS Apparatus Report**, choose **PDF**, and build the report. The option is disabled without current ranked results.
+3. Confirm the report header captures the incident address, selected apparatus types, selected 10/25/50/100/200-mile rings, generation time, and exact current ranking without requerying.
+4. Read the high-resolution map: selected geodesic rings are below deduplicated routes, numbered station icons, and the incident marker. Use the CA Security Ops legend, route key, basemap attribution, and dynamic rounded-mile scale bar.
+5. Review every apparatus detail row for rank, type, station, owning department, driving time/distance, contact context, and **Availability unverified — contact the owning agency.** Several units at one station share one mapped route but remain separate detail rows.
+
+The report generator temporarily isolates report graphics and then restores operational layers, basemap, viewpoint, selected card, and popup even when export fails. The Help PDF automatically includes the three NERIS reference-search, discovery, and report screenshots shown in Help & How-to.
+
+## Clear and restore NERIS state
+
+- Select the active ranked card again to clear its route, endpoints, and popup while retaining discovery results.
+- Select another card to replace the selected route and popup.
+- Cancel or close the request, clear the request selection, or switch inventory tabs to clear NERIS selection safely.
+- Use Home to restore the configured map extent. Use Layers to restore expected visibility if it was manually changed.
+- Report export restores the prior map state automatically; do not manually rebuild a report map in the operational view.
+
+## Troubleshoot NERIS workflows
+
+### Department or station lookup returns no result
+
+Confirm the Search source dropdown is set to Departments or Stations, then broaden spelling, ID, city, state, or ZIP. Layer visibility does not control search. Confirm access to the FeatureServer root, sublayer 0 Departments, and sublayer 1 Stations. A missing official link, phone, or email means the source did not publish a safely usable value.
+
+### Apparatus discovery or routing returns too few results
+
+Confirm an incident has been located, at least one apparatus type is selected, and at least one ring is active. Broaden types or select a larger 25/50/100/200-mile ring. Only successful routes are ranked. Unique-station deduplication means route count can be lower than unit count, and the configured routing cap can limit candidates.
+
+### Locate address or My Location fails
+
+For Locate address, add city, state, or ZIP and select the intended suggestion. For My Location, use HTTPS, allow browser geolocation for the site, and retry. If permission remains blocked or unsupported, use an address or ZIP instead.
+
+### Selected route or popup appears stale
+
+Select the active card again to clear it, then reselect the desired unit. Switching inventory tabs or clearing the request also resets selection. Run Discover again after changing the incident, apparatus types, or rings.
+
+### NERIS Apparatus Report is disabled or fails
+
+Run discovery first and retain a nonempty ranked list. Wait for map rendering to complete, allow browser downloads, and retry. The report uses the current snapshot and does not call discovery again. If generation fails, the app still restores operational layers, basemap, viewpoint, selection, and popup.
