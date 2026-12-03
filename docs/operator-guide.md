@@ -10,6 +10,7 @@ Sign in, then use **Resources** and **Facilities** in the inventory pane.
 - Search Facilities by name, type, or location and filter by Open, Standby, Limited Operations, Full, Evacuating, Closed, Out of Service, or an additional status found in the data.
 - Selecting an item highlights and zooms to it. Selecting a Resource also opens the request form.
 - Home restores extent; Layers changes visibility; Basemap changes context; Bookmarks opens saved extents; Legend explains resources, facilities, and movement paths.
+- The command strip shows full-layer NERIS department and station totals after NERIS initializes. These totals are independent of map extent, layer visibility, apparatus filters, and ranked discovery results. An em dash means a total is still loading or its count query was unavailable.
 
 ## Submit a resource request
 

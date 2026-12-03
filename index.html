@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#071824">
   <title>Operations Map | Resource Request System</title>
   <link rel="stylesheet" href="https://js.arcgis.com/4.33/esri/themes/dark/main.css">
-  <link rel="stylesheet" href="./styles/app.css?v=20261106-2">
+  <link rel="stylesheet" href="./styles/app.css?v=20261109-3">
   <script src="https://js.arcgis.com/4.33/"></script>
 </head>
 <body>
@@ -33,6 +33,8 @@
     <span><strong id="resourceTotal">0</strong> resources</span>
     <span><strong id="availableTotal">0</strong> available</span>
     <span class="hide-mobile"><strong id="facilityTotal">0</strong> facilities</span>
+    <span class="hide-mobile" title="Total records in the full NERIS Department layer"><strong id="nerisDepartmentTotal">—</strong> NERIS departments</span>
+    <span class="hide-mobile" title="Total records in the full NERIS Station layer"><strong id="nerisStationTotal">—</strong> NERIS stations</span>
     <span class="spacer"></span>
     <span id="lastUpdated">Awaiting configuration</span>
   </div>
@@ -136,6 +138,6 @@
   </aside>
 
   <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
-  <script type="module" src="./src/app.js?v=20261109-1"></script>
+  <script type="module" src="./src/app.js?v=20261109-2"></script>
 </body>
 </html>
