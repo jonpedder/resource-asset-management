@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#071824">
   <title>Operations Map | Resource Request System</title>
   <link rel="stylesheet" href="https://js.arcgis.com/4.33/esri/themes/dark/main.css">
-  <link rel="stylesheet" href="./styles/app.css?v=20261106-1">
+  <link rel="stylesheet" href="./styles/app.css?v=20261106-2">
   <script src="https://js.arcgis.com/4.33/"></script>
 </head>
 <body>
@@ -70,10 +70,18 @@
           <label for="nerisOrigin">Incident address or ZIP</label>
           <input id="nerisOrigin" type="search" placeholder="Address or ZIP" autocomplete="postal-code">
           <div class="neris-actions"><button class="btn btn-quiet" id="nerisLocate" type="button">Locate address</button><button class="btn btn-quiet" id="nerisMyLocation" type="button">My Location</button></div>
-          <label for="nerisApparatusType">Apparatus types</label>
-          <select id="nerisApparatusType" multiple size="6" required aria-describedby="nerisApparatusTypeHelp"></select>
-          <span class="field-help" id="nerisApparatusTypeHelp">Select one or more types. Use Ctrl/Cmd to choose individual types or Shift to choose a range.</span>
-          <fieldset class="neris-rings"><legend>Discovery rings (miles)</legend><div id="nerisRingChoices" class="check-grid"></div></fieldset>
+          <details class="inventory-filters neris-filters" open>
+            <summary>Filters</summary>
+            <div class="inventory-filter-body neris-filter-body">
+              <label class="sr-only" for="nerisApparatusSearch">Search apparatus types</label>
+              <input id="nerisApparatusSearch" type="search" placeholder="Search apparatus types" autocomplete="off" aria-describedby="nerisApparatusCounts">
+              <label for="nerisApparatusType">Apparatus types</label>
+              <select id="nerisApparatusType" multiple size="6" required aria-describedby="nerisApparatusTypeHelp nerisApparatusCounts"></select>
+              <span class="field-help" id="nerisApparatusTypeHelp">Select one or more types. Use Ctrl/Cmd to choose individual types or Shift to choose a range.</span>
+              <span class="neris-filter-count" id="nerisApparatusCounts" aria-live="polite">0 selected · 0 matching</span>
+              <fieldset class="neris-rings"><legend>Discovery rings (miles)</legend><div id="nerisRingChoices" class="check-grid"></div></fieldset>
+            </div>
+          </details>
           <button class="btn btn-primary" id="nerisDiscover" type="button">Discover apparatus</button>
           <p class="field-help" id="nerisStatus">Set the incident origin, choose an apparatus type, and search NERIS public data.</p>
         </div>
@@ -129,6 +137,6 @@
   </aside>
 
   <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
-  <script type="module" src="./src/app.js?v=20261106-7"></script>
+  <script type="module" src="./src/app.js?v=20261106-8"></script>
 </body>
 </html>
