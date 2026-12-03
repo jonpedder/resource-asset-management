@@ -35,16 +35,23 @@ export function buildMovement({ movementGlobalId, request, resource, step, locat
   const from = normalizePoint(resource.geometry);
   const a = resource.attributes || {};
   const r = request.attributes || request;
+  const resourceSource=String(r.ResourceSource||'LOCAL').toUpperCase();
+  const externalResourceId=r.NERISUnitId||r.NERISStationId||'';
+  const resourceKey=r.ResourceGlobalID||externalResourceId;
   return {
     geometry: to.geometry,
     attributes: {
       GlobalID: movementGlobalId,
-      ResourceGlobalID: r.ResourceGlobalID,
+      ResourceGlobalID: r.ResourceGlobalID || '',
+      ResourceSource: resourceSource,
+      ExternalResourceId: externalResourceId,
+      NERISStationId: r.NERISStationId || '',
+      NERISUnitId: r.NERISUnitId || '',
       RequestGlobalID: r.GlobalID,
       WFMJobId: r.WFMJobId,
       WorkflowStepId: step.stepId,
       WorkflowStepName: step.stepName,
-      IdempotencyKey: `${r.WFMJobId}:${step.stepId}:${r.ResourceGlobalID}:${rule.type}`,
+      IdempotencyKey: resourceSource==='NERIS'?`${r.WFMJobId}:${step.stepId}:NERIS:${resourceKey}:${rule.type}`:`${r.WFMJobId}:${step.stepId}:${resourceKey}:${rule.type}`,
       MovementType: rule.type,
       MovementState: 'Applied',
       FromFacilityGlobalID: a.CurrentFacilityGlobalID || a.HomeFacilityGlobalID || '',

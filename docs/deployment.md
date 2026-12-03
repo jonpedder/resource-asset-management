@@ -23,6 +23,14 @@ The `.github/workflows/pages.yml` workflow tests and deploys `main`. Complete th
 
 Historical ResourceRequests are inventoried but deliberately not copied. A request is valid only when transactionally linked to exactly one job in the new Workflow Manager item; importing the 33 legacy rows without their legacy jobs would create orphaned requests. The target ResourceRequests table was created and added to the Web Map for new saga-created requests.
 
+## NERIS schema migration (plan only)
+
+Before enabling NERIS in a deployed environment, review and explicitly run `deployment/feature-service/migrate-neris-discovery.mjs` with the target public/admin service URLs and a user token. It adds only missing ResourceRequests and ResourceMovements fields and is safe to re-run. The script is not called by npm tests or verification.
+
+`deployment/workflow/workflow-spec.json` is the converged source for the NERIS extended properties. `deployment/workflow/plan-neris-extended-properties.mjs` performs an offline idempotent diff against an optional exported table definition; use the established Workflow Manager provisioner in plan mode before applying the updated spec. Never resend a partial job-template extended-property table because omission removes existing bindings.
+
+The public NERIS service URL and discovery caps live under `neris` in `app-config.json`. The application obtains geocode and route URLs from the authenticated portal's helper services; no API key is stored in configuration.
+
 ## Verification
 
 Run `npm test`. For Workflow Manager, run `wf-discover.mjs` and a disposable `wf-job.mjs` smoke job. Never retry unknown job creation: query by `resource_request.globalid` first.

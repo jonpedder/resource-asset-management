@@ -43,6 +43,7 @@
       <div class="inventory-tabs" role="tablist" aria-label="Inventory type">
         <button class="inventory-tab active" id="resourcesTab" type="button" role="tab" aria-selected="true" aria-controls="resourcesInventory">Resources <span class="count-badge" id="visibleCount">0</span></button>
         <button class="inventory-tab" id="facilitiesTab" type="button" role="tab" aria-selected="false" aria-controls="facilitiesInventory">Facilities <span class="count-badge" id="visibleFacilityCount">0</span></button>
+        <button class="inventory-tab" id="nerisTab" type="button" role="tab" aria-selected="false" aria-controls="nerisInventory">NERIS <span class="count-badge" id="nerisCandidateCount">0</span></button>
       </div>
       <h1 id="inventoryTitle" class="sr-only"><span id="resourceInventoryHeading">Resource Inventory</span></h1>
       <section id="resourcesInventory" class="inventory-view" role="tabpanel" aria-labelledby="resourcesTab">
@@ -63,6 +64,19 @@
       <section id="facilitiesInventory" class="inventory-view" role="tabpanel" aria-labelledby="facilitiesTab" hidden>
         <div class="panel-section"><div class="search-wrap"><label class="sr-only" for="facilitySearch">Search facilities</label><input id="facilitySearch" type="search" placeholder="Search facility, type, or location" autocomplete="off"></div><label class="facility-filter-label" for="facilityStatus">Facility status</label><select id="facilityStatus" class="facility-filter"><option value="">All facility statuses</option></select></div>
         <div class="panel-scroll"><ul class="resource-list" id="facilityList" aria-live="polite"></ul></div>
+      </section>
+      <section id="nerisInventory" class="inventory-view" role="tabpanel" aria-labelledby="nerisTab" hidden>
+        <div class="panel-section neris-controls">
+          <label for="nerisOrigin">Incident address or ZIP</label>
+          <input id="nerisOrigin" type="search" placeholder="Address or ZIP" autocomplete="postal-code">
+          <div class="neris-actions"><button class="btn btn-quiet" id="nerisLocate" type="button">Locate address</button><button class="btn btn-quiet" id="nerisMyLocation" type="button">My Location</button></div>
+          <label for="nerisApparatusType">Apparatus type</label>
+          <select id="nerisApparatusType"><option value="">Choose an apparatus type</option></select>
+          <fieldset class="neris-rings"><legend>Discovery rings (miles)</legend><div id="nerisRingChoices" class="check-grid"></div></fieldset>
+          <button class="btn btn-primary" id="nerisDiscover" type="button">Discover apparatus</button>
+          <p class="field-help" id="nerisStatus">Set the incident origin, choose an apparatus type, and search NERIS public data.</p>
+        </div>
+        <div class="panel-scroll"><ul class="resource-list" id="nerisCandidateList" aria-live="polite"></ul></div>
       </section>
     </aside>
 
@@ -92,6 +106,13 @@
             <div><label for="resourceLocation">Current Resource Location</label><input id="resourceLocation" type="text" readonly aria-describedby="resourceLocationHelp"><span class="field-help" id="resourceLocationHelp">Copied into the request notes on submission.</span></div>
             <div><label for="requestNotes">Notes / Justification</label><textarea id="requestNotes" class="auto-grow" name="Notes" maxlength="4000" rows="5" placeholder="Explain the operational need, intended use, delivery location, and any constraints."></textarea></div>
             <input id="resourceGlobalId" name="ResourceGlobalID" type="hidden">
+            <input id="resourceSource" name="ResourceSource" type="hidden" value="LOCAL">
+            <input id="nerisStationId" name="NERISStationId" type="hidden"><input id="nerisUnitId" name="NERISUnitId" type="hidden">
+            <input id="nerisStationName" name="NERISStationName" type="hidden"><input id="nerisStationAddress" name="NERISStationAddress" type="hidden"><input id="nerisDepartmentName" name="NERISDepartmentName" type="hidden">
+            <input id="nerisUnitType" name="NERISUnitType" type="hidden"><input id="nerisCADDesignation" name="NERISCADDesignation" type="hidden">
+            <input id="nerisStationLongitude" name="NERISStationLongitude" type="hidden"><input id="nerisStationLatitude" name="NERISStationLatitude" type="hidden">
+            <input id="incidentAddress" name="IncidentAddress" type="hidden"><input id="incidentLongitude" name="IncidentLongitude" type="hidden"><input id="incidentLatitude" name="IncidentLatitude" type="hidden">
+            <input id="discoveryRingMiles" name="DiscoveryRingMiles" type="hidden"><input id="straightLineMiles" name="StraightLineMiles" type="hidden"><input id="driveDistanceMiles" name="DriveDistanceMiles" type="hidden"><input id="driveTimeMinutes" name="DriveTimeMinutes" type="hidden"><input id="availabilityStatus" name="AvailabilityStatus" type="hidden">
             <div id="requestError" class="form-error" role="alert" hidden></div>
           </div>
           <div class="request-form-footer"><button class="btn btn-quiet" id="cancelRequest" type="button">Cancel</button><button class="btn btn-primary" id="submitRequest" type="submit">Submit Asset Request</button></div>
@@ -107,6 +128,6 @@
   </aside>
 
   <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
-  <script type="module" src="./src/app.js?v=20261106-2"></script>
+  <script type="module" src="./src/app.js?v=20261106-3"></script>
 </body>
 </html>

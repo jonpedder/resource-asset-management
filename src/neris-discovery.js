@@ -1,0 +1,167 @@
+export const DEFAULT_NERIS_RINGS_MILES = Object.freeze([10, 25, 50, 100, 200]);
+export const NERIS_AVAILABILITY = 'Availability unverified — contact the owning agency.';
+
+const value = input => input == null ? '' : String(input).trim();
+const number = input => input === '' || input == null ? NaN : Number(input);
+
+export function normalizeRings(input = DEFAULT_NERIS_RINGS_MILES) {
+  const rings = [...new Set((Array.isArray(input) ? input : []).map(Number).filter(item => Number.isFinite(item) && item > 0))].sort((a, b) => a - b);
+  return rings.length ? rings : [...DEFAULT_NERIS_RINGS_MILES];
+}
+
+export function escapeSqlLiteral(input) { return value(input).replace(/'/g, "''"); }
+
+export function sqlIn(field, values) {
+  const distinct = [...new Set(values.map(value).filter(Boolean))];
+  return distinct.length ? `${field} IN (${distinct.map(item => `'${escapeSqlLiteral(item)}'`).join(',')})` : '1=0';
+}
+
+export function haversineMiles(a, b) {
+  const lon1 = number(a?.longitude ?? a?.x), lat1 = number(a?.latitude ?? a?.y);
+  const lon2 = number(b?.longitude ?? b?.x), lat2 = number(b?.latitude ?? b?.y);
+  if (![lon1, lat1, lon2, lat2].every(Number.isFinite)) return NaN;
+  const radians = degrees => degrees * Math.PI / 180;
+  const dLat = radians(lat2 - lat1), dLon = radians(lon2 - lon1);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(radians(lat1)) * Math.cos(radians(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 3958.7613 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+}
+
+export function discoveryRing(distanceMiles, rings = DEFAULT_NERIS_RINGS_MILES) {
+  const distance = Number(distanceMiles);
+  return normalizeRings(rings).find(ring => distance <= ring) ?? null;
+}
+
+export function unitLabel(attributes = {}) {
+  return [attributes.cad_designation_1, attributes.cad_designation_2].map(value).filter(Boolean).join(' / ') || attributes.type || 'Apparatus';
+}
+
+export function stationAddress(attributes = {}) {
+  return [attributes.address_line_1, attributes.city, attributes.state, attributes.zip_code].map(value).filter(Boolean).join(', ');
+}
+
+export function buildNerisCandidates({ stations = [], units = [], origin, apparatusType, rings = DEFAULT_NERIS_RINGS_MILES } = {}) {
+  const requestedType = value(apparatusType).toLowerCase();
+  const unitsByStation = new Map();
+  for (const feature of units) {
+    const attributes = feature.attributes || feature;
+    if (requestedType && value(attributes.type).toLowerCase() !== requestedType) continue;
+    const stationId = value(attributes.station_neris_id);
+    if (!stationId) continue;
+    const rows = unitsByStation.get(stationId) || [];
+    rows.push(attributes);
+    unitsByStation.set(stationId, rows);
+  }
+  const candidates = [];
+  const seen = new Set();
+  for (const feature of stations) {
+    const attributes = feature.attributes || feature;
+    const stationId = value(attributes.neris_id);
+    if (!stationId || seen.has(stationId) || !unitsByStation.has(stationId)) continue;
+    const distanceMiles = haversineMiles(origin, feature.geometry);
+    const ringMiles = discoveryRing(distanceMiles, rings);
+    if (!Number.isFinite(distanceMiles) || ringMiles == null) continue;
+    seen.add(stationId);
+    const matchingUnits = unitsByStation.get(stationId);
+    const stationName = value(attributes.station_name) || value(matchingUnits[0]?.station_name) || 'Unnamed station';
+    const address = stationAddress(attributes);
+    for (const unit of matchingUnits) {
+      candidates.push({
+        stationId,
+        stationName,
+        stationAddress: address,
+        departmentName: value(unit.department_name),
+        apparatusType: value(unit.type) || value(apparatusType),
+        unit,
+        unitId: value(unit.neris_id),
+        cadDesignation: unitLabel(unit),
+        geometry: feature.geometry,
+        distanceMiles,
+        ringMiles,
+        availability: NERIS_AVAILABILITY
+      });
+    }
+  }
+  return candidates.sort((a, b) => a.distanceMiles - b.distanceMiles || a.stationName.localeCompare(b.stationName) || a.cadDesignation.localeCompare(b.cadDesignation));
+}
+
+export function uniqueNerisStations(candidates = [], limit = Infinity) {
+  const stations = [];
+  const seen = new Set();
+  for (const candidate of candidates) {
+    if (!candidate?.stationId || seen.has(candidate.stationId)) continue;
+    seen.add(candidate.stationId);
+    stations.push(candidate);
+    if (stations.length >= limit) break;
+  }
+  return stations;
+}
+
+export function reuseNerisStationRoutes(candidates = [], routedStations = []) {
+  const routes = new Map(routedStations.map(candidate => [candidate.stationId, candidate]));
+  return candidates.filter(candidate => routes.has(candidate.stationId)).map(candidate => {
+    const route = routes.get(candidate.stationId);
+    return { ...candidate, driveTimeMinutes: route.driveTimeMinutes, driveDistanceMiles: route.driveDistanceMiles, routeGraphic: route.routeGraphic };
+  });
+}
+
+export function rankByDrivingTime(candidates = []) {
+  return [...candidates].sort((a, b) => {
+    const time = (Number.isFinite(Number(a.driveTimeMinutes)) ? Number(a.driveTimeMinutes) : Infinity) - (Number.isFinite(Number(b.driveTimeMinutes)) ? Number(b.driveTimeMinutes) : Infinity);
+    return time || a.distanceMiles - b.distanceMiles || a.stationName.localeCompare(b.stationName) || unitLabel(a.unit).localeCompare(unitLabel(b.unit));
+  });
+}
+
+export function isNerisRequest(requestOrAttributes) {
+  const attributes = requestOrAttributes?.attributes || requestOrAttributes || {};
+  return value(attributes.ResourceSource).toUpperCase() === 'NERIS';
+}
+
+export function nerisRequestAttributes(candidate, incident = {}) {
+  const unit = candidate?.unit || {};
+  const point = candidate?.geometry || {};
+  const origin = incident.geometry || incident;
+  return {
+    ResourceSource: 'NERIS',
+    ResourceGlobalID: '',
+    NERISStationId: value(candidate?.stationId),
+    NERISUnitId: value(unit.neris_id),
+    NERISStationName: value(candidate?.stationName),
+    NERISStationAddress: value(candidate?.stationAddress),
+    NERISDepartmentName: value(candidate?.departmentName),
+    NERISUnitType: value(candidate?.apparatusType),
+    NERISCADDesignation: unitLabel(unit),
+    NERISStationLongitude: number(point.longitude ?? point.x),
+    NERISStationLatitude: number(point.latitude ?? point.y),
+    IncidentAddress: value(incident.address),
+    IncidentLongitude: number(origin.longitude ?? origin.x),
+    IncidentLatitude: number(origin.latitude ?? origin.y),
+    DiscoveryRingMiles: number(candidate?.ringMiles),
+    StraightLineMiles: number(candidate?.distanceMiles),
+    DriveDistanceMiles: number(candidate?.driveDistanceMiles),
+    DriveTimeMinutes: number(candidate?.driveTimeMinutes),
+    AvailabilityStatus: NERIS_AVAILABILITY
+  };
+}
+
+export function nerisSyntheticResource(requestOrAttributes, { atIncident = false } = {}) {
+  const a = requestOrAttributes?.attributes || requestOrAttributes || {};
+  const x = number(atIncident ? a.IncidentLongitude : a.NERISStationLongitude);
+  const y = number(atIncident ? a.IncidentLatitude : a.NERISStationLatitude);
+  if (![x, y].every(Number.isFinite)) throw new Error(`The NERIS request is missing ${atIncident ? 'incident' : 'station'} coordinates.`);
+  return {
+    attributes: {
+      GlobalID: '',
+      ResourceSource: 'NERIS',
+      ExternalResourceId: value(a.NERISUnitId || a.NERISStationId),
+      SiteName: atIncident ? (value(a.IncidentAddress) || value(a.IncidentName) || 'Incident') : (value(a.NERISStationName) || 'NERIS station'),
+      CurrentAddress: atIncident ? value(a.IncidentAddress) : value(a.NERISStationAddress),
+      HomeSiteName: value(a.NERISStationName) || 'NERIS station',
+      HomeAddress: value(a.NERISStationAddress),
+      HomeX: number(a.NERISStationLongitude),
+      HomeY: number(a.NERISStationLatitude),
+      HomeWKID: 4326,
+      LocationVersion: 0
+    },
+    geometry: { type: 'point', x, y, spatialReference: { wkid: 4326 } }
+  };
+}

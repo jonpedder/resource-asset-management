@@ -82,3 +82,13 @@ Workflow identifiers are deployment-controlled and read-only.
 Workflow Manager is authoritative. Never edit `RequestStatus` to simulate completing a step. If a request has no `WFMJobId`, or its `IntegrationState` is `Failed` or `ReconcileRequired`, review `IntegrationError` and reconcile from the live job rather than fabricating a link.
 
 Persona filters are convenience views, not authorization. ArcGIS group membership and Workflow Manager roles enforce access.
+
+## Discover public apparatus with NERIS
+
+1. Open the **NERIS** inventory tab.
+2. Enter an incident address/ZIP and select **Locate address**, or allow browser location and select **My Location**.
+3. Choose an apparatus type and leave the default 10, 25, 50, 100, and 200-mile rings selected unless the incident requires a narrower search.
+4. Select **Discover apparatus**. The app joins matching units to unique stations, limits routing to the configured candidate cap, and ranks successful routes by driving time.
+5. Select a candidate to draw its route, station, and incident markers and open the existing ICS 213RR form.
+
+NERIS is discovery data, not an availability system. Every candidate and saved request states: **Availability unverified — contact the owning agency.** Operators must contact the owning agency before treating apparatus as committed. NERIS requests move through the same approval workflow, but deployment/return records never change the local Resources inventory.

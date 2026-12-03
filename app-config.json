@@ -18,6 +18,14 @@
   "statusColors": { "Available": "#36B37E", "Committed": "#3498DB", "En Route": "#F2C94C", "Out of Service": "#D9364F", "Demobilized": "#95A5A6" },
   "layerVisibility": { "resources": true, "facilities": true },
   "mapNavigation": { "resourceSelectionScale": 24000 },
+  "neris": {
+    "enabled": true,
+    "serviceUrl": "https://services5.arcgis.com/lPbcyJOcoLyZmvo6/arcgis/rest/services/NERIS%20Public%20Fire%20Departments/FeatureServer",
+    "stationLayerId": 1,
+    "unitTableId": 3,
+    "ringsMiles": [10, 25, 50, 100, 200],
+    "maxRouteStations": 12
+  },
   "groups": {
     "requestors": "0c9906b223af4b3bba0dfbcf86446f99",
     "logistics": "842a9a4bd307420895dca3380d4acaff",

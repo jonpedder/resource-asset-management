@@ -13,6 +13,7 @@ Initial repository scaffold only. ArcGIS items have not been provisioned.
 - Hosted Resources, Facilities, and ResourceRequests data
 - ArcGIS Workflow Manager request lifecycle
 - Transactional request/job linkage and reconciliation
+- NERIS public apparatus discovery from an incident origin, with configurable distance rings and portal-helper driving-time ranking
 
 ## Start
 

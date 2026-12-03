@@ -13,6 +13,7 @@ function merge(base, overrides) {
     statusColors: { ...object(base.statusColors), ...object(overrides.statusColors) },
     layerVisibility: { ...object(base.layerVisibility), ...object(overrides.layerVisibility) },
     mapNavigation: { ...object(base.mapNavigation), ...object(overrides.mapNavigation) },
+    neris: { ...object(base.neris), ...object(overrides.neris) },
     workflow: { ...object(base.workflow), ...object(overrides.workflow) }
   };
 }
@@ -39,6 +40,13 @@ export function validateConfig(config) {
   if (!/^https:\/\//i.test(config.portalUrl) || !/^https:\/\//i.test(config.featureServiceUrl)) throw new Error('Portal and feature service URLs must use HTTPS.');
   const selectionScale=Number(config.mapNavigation?.resourceSelectionScale??24000);
   if (!Number.isFinite(selectionScale) || selectionScale < 100 || selectionScale > 100000000) throw new Error('Resource selection zoom scale must be between 100 and 100,000,000.');
+  if (config.neris && config.neris.enabled !== false) {
+    if (!/^https:\/\//i.test(config.neris?.serviceUrl || '')) throw new Error('NERIS service URL must use HTTPS.');
+    const rings=(config.neris?.ringsMiles||[]).map(Number);
+    if (!rings.length || rings.some(ring=>!Number.isFinite(ring)||ring<=0)) throw new Error('NERIS discovery rings must contain positive mile values.');
+    const cap=Number(config.neris?.maxRouteStations??12);
+    if (!Number.isInteger(cap)||cap<1||cap>50) throw new Error('NERIS maxRouteStations must be an integer from 1 through 50.');
+  }
   if (config.layers) {
     for (const name of ['resources','facilities','requests','movements']) if (!Number.isInteger(Number(config.layers[name]))) throw new Error(`Missing or invalid layer id: ${name}`);
     const layerIds=['resources','facilities','requests','movements'].map(name=>Number(config.layers[name]));

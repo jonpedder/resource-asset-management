@@ -8,3 +8,9 @@ Correlation keys:
 - `resource_request.globalid` → ResourceRequests GlobalID
 
 Request creation and workflow transitions require read-back verification. See `REBUILD_PROMPT.md` for the complete specification.
+
+## NERIS discovery
+
+The NERIS tab reads public Stations (layer 1) and Units (table 3), filters Units by `type`, and joins `Unit.station_neris_id` to `Station.neris_id`. Browser My Location or the portal geocoder supplies the incident origin. Stations inside the configured 10/25/50/100/200-mile rings are de-duplicated, capped by straight-line proximity, and only that cap is routed with the signed-in portal's route helper service. Results are ranked by driving time.
+
+NERIS candidates are external references, not local Resources. Requests persist `ResourceSource=NERIS`, source identifiers, station and incident coordinates, ring/distance/time values, and the exact unverified-availability warning. Their movement saga writes ResourceRequests and ResourceMovements only; it never queries or edits the local Resources layer. Deploy movements run station-to-incident and return movements run incident-to-station.

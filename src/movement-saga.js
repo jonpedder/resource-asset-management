@@ -1,4 +1,5 @@
 import { buildMovement, buildResourceUpdate, guid, movementForStep, rollbackResourceUpdate } from './resource-movement.js';
+import { isNerisRequest, nerisSyntheticResource } from './neris-discovery.js';
 
 async function readVerifiedResource(client, layerId, resourceGlobalId, expectedVersion, { attempts = 8, delayMs = 350 } = {}) {
   let resource;
@@ -26,7 +27,30 @@ function requestUpdate(request, movement, state, error = '', returnedDate) {
   }};
 }
 
+async function executeNerisMovementSaga({ client, layers, workflow, request, step, action, note, location, username, now, movementGlobalId }) {
+  const rule=movementForStep(step.stepName);
+  const attributes=request.attributes;
+  const resourceKey=attributes.NERISUnitId||attributes.NERISStationId;
+  if(!resourceKey)throw new Error('The NERIS request is missing its external apparatus or station identifier.');
+  const idempotencyKey=`${attributes.WFMJobId}:${step.stepId}:NERIS:${resourceKey}:${rule.type}`;
+  const priorRows=await client.query(layers.movements,{where:`IdempotencyKey='${idempotencyKey.replace(/'/g,"''")}'`,outFields:'*',returnGeometry:true,outSpatialReference:4326});
+  if(priorRows.length>1)throw new Error('Multiple NERIS movement audit records share this workflow action. Reconciliation is required.');
+  const prior=priorRows[0],priorState=prior?.attributes?.MovementState;
+  if(priorState==='Confirmed')throw new Error('This NERIS movement is already confirmed. Refresh the workflow queue.');
+  if(priorState==='ReconcileRequired')throw new Error(`The previous ${rule.type.toLowerCase()} attempt requires reconciliation before retrying.`);
+  const resource=nerisSyntheticResource(attributes,{atIncident:rule.type==='Return'});
+  const movement=priorState==='Applied'?prior:buildMovement({movementGlobalId:prior?.attributes?.GlobalID||movementGlobalId,request,resource,step,location,username,now:now()});
+  if(priorState!=='Applied')await client.applyServiceEdits([{id:layers.requests,updates:[requestUpdate(request,movement,'Applied')]},{id:layers.movements,...(prior?{updates:[movement]}:{adds:[movement]})}]);
+  try{if(action.mode==='finish')await workflow.finishStep(attributes.WFMJobId,step.stepId);else await workflow.completeStep(attributes.WFMJobId,step.stepId,action.response,note,{persistComment:false,expectedStepName:step.stepName});}
+  catch(error){await client.applyServiceEdits([{id:layers.requests,updates:[requestUpdate(request,movement,'Reverted',error.message)]},{id:layers.movements,updates:[{attributes:{GlobalID:movement.attributes.GlobalID,MovementState:'Reverted',IntegrationError:error.message}}]}]).catch(()=>undefined);throw error;}
+  const confirmedAt=now();
+  try{await client.applyServiceEdits([{id:layers.requests,updates:[requestUpdate(request,movement,'Confirmed','',rule.type==='Return'?confirmedAt:undefined)]},{id:layers.movements,updates:[{attributes:{GlobalID:movement.attributes.GlobalID,MovementState:'Confirmed',ConfirmedDate:confirmedAt}}]}]);await workflow.addComment(attributes.WFMJobId,`${note}\nNERIS movement ${movement.attributes.GlobalID}: ${movement.attributes.FromSiteName||'station'} → ${movement.attributes.ToSiteName}. ${attributes.AvailabilityStatus||''}`.trim());}
+  catch(error){const message=`Workflow advanced and the NERIS movement was recorded, but confirmation needs reconciliation: ${error.message}`;await client.applyServiceEdits([{id:layers.requests,updates:[requestUpdate(request,movement,'ReconcileRequired',message)]}]).catch(()=>undefined);const wrapped=new Error(message);wrapped.reconcileRequired=true;throw wrapped;}
+  return{movement,resource};
+}
+
 export async function executeMovementSaga({ client, layers, workflow, request, step, action, note, location, username, now = Date.now, movementGlobalId = guid() }) {
+  if(isNerisRequest(request))return executeNerisMovementSaga({client,layers,workflow,request,step,action,note,location,username,now,movementGlobalId});
   const rule = movementForStep(step.stepName);
   if (!rule) throw new Error(`The ${step.stepName} step does not define a geometry movement.`);
   const resource = await client.oneByGlobalId(layers.resources, request.attributes.ResourceGlobalID, { outFields: '*', returnGeometry: true, outSpatialReference: 4326 });

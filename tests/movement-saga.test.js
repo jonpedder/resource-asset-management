@@ -43,6 +43,24 @@ test('compensates the GIS move when workflow completion fails', async()=>{
   assert.equal(rollback.find(e=>e.id===0).updates[0].geometry.x,1);
 });
 
+test('records NERIS station-to-incident movement without reading or editing local Resources', async()=>{
+  const calls=[];
+  const client={
+    async oneByGlobalId(){throw new Error('local resource lookup must not run');},
+    async query(){calls.push('movement-query');return[];},
+    async applyServiceEdits(edits){calls.push(edits);}
+  };
+  const workflow={async completeStep(){calls.push('workflow');},async addComment(){calls.push('comment');}};
+  const request={attributes:{OBJECTID:2,GlobalID:'{REQ}',ResourceSource:'NERIS',NERISStationId:'S1',NERISUnitId:'U1',NERISStationName:'Station 1',NERISStationAddress:'1 Main',NERISStationLongitude:-118,NERISStationLatitude:34,IncidentAddress:'9 Fire Rd',IncidentLongitude:-117,IncidentLatitude:35,AvailabilityStatus:'Availability unverified — contact the owning agency.',WFMJobId:'JOB'}};
+  await executeMovementSaga({client,layers:{resources:0,requests:2,movements:3},workflow,request,step:{stepId:'S1',stepName:'Deploy / In Use'},action:{response:null},note:'Arrived',location:{siteName:'Incident',address:'9 Fire Rd',geometry:{x:-117,y:35,spatialReference:{wkid:4326}}},username:'op',now:()=>100,movementGlobalId:'{MOVE}'});
+  const applied=calls.find(call=>Array.isArray(call)&&call.some(edit=>edit.adds));
+  assert.equal(applied.some(edit=>edit.id===0),false);
+  const movement=applied.find(edit=>edit.id===3).adds[0];
+  assert.equal(movement.attributes.ResourceSource,'NERIS');
+  assert.equal(movement.attributes.FromSiteName,'Station 1');
+  assert.equal(movement.attributes.ToSiteName,'Incident');
+});
+
 test('resumes an applied movement without moving the resource twice', async()=>{
   const priorMovement={attributes:{GlobalID:'{MOVE}',IdempotencyKey:'JOB:S1:{RES}:Deploy',MovementType:'Deploy',MovementState:'Applied',FromSiteName:'Staging',ToSiteName:'Base',DeploymentAddress:'100 Main',ToX:3,ToY:4,ToWKID:4326},geometry:{x:3,y:4,spatialReference:{wkid:4326}}};
   const f=fixture({priorMovement});

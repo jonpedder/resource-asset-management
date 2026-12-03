@@ -19,6 +19,14 @@
   "mapNavigation": {
     "resourceSelectionScale": 24000
   },
+  "neris": {
+    "enabled": true,
+    "serviceUrl": "https://services5.arcgis.com/lPbcyJOcoLyZmvo6/arcgis/rest/services/NERIS%20Public%20Fire%20Departments/FeatureServer",
+    "stationLayerId": 1,
+    "unitTableId": 3,
+    "ringsMiles": [10, 25, 50, 100, 200],
+    "maxRouteStations": 12
+  },
   "branding": {
     "appName": "Resource Request System",
     "subtitle": "FEMA NIMS Common Operating Picture - Powered by ArcGIS Workflow Manager",

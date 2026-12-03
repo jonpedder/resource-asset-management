@@ -1,0 +1,59 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { NERIS_AVAILABILITY, buildNerisCandidates, discoveryRing, nerisRequestAttributes, normalizeRings, rankByDrivingTime, reuseNerisStationRoutes, sqlIn, uniqueNerisStations } from '../src/neris-discovery.js';
+
+test('normalizes discovery rings and assigns the smallest containing ring', () => {
+  assert.deepEqual(normalizeRings([200, 25, 10, 25, -1]), [10, 25, 200]);
+  assert.equal(discoveryRing(24.9, [10, 25, 50]), 25);
+  assert.equal(discoveryRing(51, [10, 25, 50]), null);
+});
+
+test('creates one candidate per matching unit and preserves the exact availability warning', () => {
+  const stations = [
+    { attributes:{neris_id:'S1',station_name:'One',address_line_1:'1 Main',city:'Town',state:'CA',zip_code:'90000'}, geometry:{x:-118,y:34} },
+    { attributes:{neris_id:'S1',station_name:'Duplicate'}, geometry:{x:-118,y:34} },
+    { attributes:{neris_id:'S2',station_name:'Two'}, geometry:{x:-120,y:36} }
+  ];
+  const units = [
+    { attributes:{neris_id:'U1',station_neris_id:'S1',type:'Engine',cad_designation_1:'E1',department_name:'Agency'} },
+    { attributes:{neris_id:'U2',station_neris_id:'S1',type:'Engine',cad_designation_1:'E2',department_name:'Agency'} },
+    { attributes:{neris_id:'U3',station_neris_id:'S2',type:'Truck'} }
+  ];
+  const rows = buildNerisCandidates({stations,units,origin:{x:-118.01,y:34.01},apparatusType:'Engine',rings:[10,25]});
+  assert.equal(rows.length, 2);
+  assert.deepEqual(rows.map(row=>row.unitId), ['U1','U2']);
+  assert.ok(rows.every(row=>row.stationId==='S1'));
+  assert.ok(rows.every(row=>row.availability==='Availability unverified — contact the owning agency.'));
+  assert.equal(NERIS_AVAILABILITY, 'Availability unverified — contact the owning agency.');
+});
+
+test('solves each unique station once and reuses its route for every unit candidate', () => {
+  const candidates = [
+    {stationId:'S1',stationName:'One',distanceMiles:2,unit:{neris_id:'U1'}},
+    {stationId:'S1',stationName:'One',distanceMiles:2,unit:{neris_id:'U2'}},
+    {stationId:'S2',stationName:'Two',distanceMiles:4,unit:{neris_id:'U3'}}
+  ];
+  const stations = uniqueNerisStations(candidates, 10);
+  assert.deepEqual(stations.map(row=>row.stationId), ['S1','S2']);
+  const rows = reuseNerisStationRoutes(candidates, [{...stations[0],driveTimeMinutes:8,driveDistanceMiles:5,routeGraphic:{id:'route-1'}}]);
+  assert.equal(rows.length, 2);
+  assert.ok(rows.every(row=>row.driveTimeMinutes===8 && row.driveDistanceMiles===5));
+  assert.ok(rows.every(row=>row.routeGraphic.id==='route-1'));
+});
+
+test('ranks unit candidates by route time and persists the selected unit fields', () => {
+  const rows = rankByDrivingTime([{stationName:'Far',distanceMiles:2,driveTimeMinutes:20,unit:{}},{stationName:'Fast',distanceMiles:10,driveTimeMinutes:8,unit:{}}]);
+  assert.equal(rows[0].stationName, 'Fast');
+  const attributes = nerisRequestAttributes({...rows[0],stationId:'S1',stationAddress:'1 Main',departmentName:'Agency',apparatusType:'Engine',ringMiles:25,driveDistanceMiles:12,geometry:{x:-118,y:34},unit:{neris_id:'U1',cad_designation_1:'E1'}}, {address:'Incident',geometry:{x:-117,y:35}});
+  assert.equal(attributes.ResourceSource, 'NERIS');
+  assert.equal(attributes.ResourceGlobalID, '');
+  assert.equal(attributes.NERISUnitId, 'U1');
+  assert.equal(attributes.NERISCADDesignation, 'E1');
+  assert.equal(attributes.AvailabilityStatus, 'Availability unverified — contact the owning agency.');
+  assert.equal(attributes.IncidentLongitude, -117);
+});
+
+test('escapes station ids used in batched unit queries', () => {
+  assert.equal(sqlIn('station_neris_id', ["A'1", 'B']), "station_neris_id IN ('A''1','B')");
+  assert.equal(sqlIn('station_neris_id', []), '1=0');
+});
