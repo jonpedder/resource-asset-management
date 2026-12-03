@@ -20,6 +20,9 @@ class FakeNode {
   setAttribute(name, value) { this.attributes[name] = String(value); }
 }
 const fakeDocument = { createElement: tag => new FakeNode(tag) };
+class FakeCustomContent {
+  constructor(properties) { Object.assign(this, properties); this.type = 'custom'; }
+}
 const walk = node => [node, ...node.children.flatMap(child => child instanceof FakeNode ? walk(child) : [])];
 const textOf = node => walk(node).map(item => item.textContent).filter(Boolean).join(' | ');
 
@@ -116,24 +119,34 @@ test('renders future allowlisted phone/email safely and omits duplicate mailing 
 test('popup content uses station department ID, department own ID, and non-blocking unavailable messages', async () => {
   const identities = [];
   const resolver = async identity => { identities.push(identity); return { attributes:{ name:'Resolved Department' } }; };
-  const station = createNerisContactContent({ resolver, mode:'station', documentRef:fakeDocument, now:()=>new Date(0) });
-  const department = createNerisContactContent({ resolver, mode:'department', documentRef:fakeDocument, now:()=>new Date(0) });
-  await station({ graphic:{ attributes:{ department_neris_id:'D1', department_name:'Name' } } });
-  await department({ attributes:{ neris_id:'D2', name:'Other' } });
+  const station = createNerisContactContent({ CustomContent:FakeCustomContent, resolver, mode:'station', documentRef:fakeDocument, now:()=>new Date(0) });
+  const department = createNerisContactContent({ CustomContent:FakeCustomContent, resolver, mode:'department', documentRef:fakeDocument, now:()=>new Date(0) });
+  assert.ok(station instanceof FakeCustomContent);
+  assert.deepEqual(station.outFields, ['*']);
+  assert.equal(typeof station.creator, 'function');
+  await station.creator({ graphic:{ attributes:{ department_neris_id:'D1', department_name:'Name' } } });
+  await department.creator({ attributes:{ neris_id:'D2', name:'Other' } });
   assert.deepEqual(identities, [{departmentId:'D1',departmentName:'Name'},{departmentId:'D2',departmentName:'Other'}]);
-  const failed = createNerisContactContent({ resolver:async()=>{ throw new Error('offline'); }, documentRef:fakeDocument });
-  assert.match(textOf(await failed({ attributes:{ DepartmentId:'D1' } })), /Contact lookup unavailable/);
-  assert.match(textOf(await station({ attributes:{} })), /does not identify a department/);
+  const failed = createNerisContactContent({ CustomContent:FakeCustomContent, resolver:async()=>{ throw new Error('offline'); }, documentRef:fakeDocument });
+  assert.match(textOf(await failed.creator({ attributes:{ DepartmentId:'D1' } })), /Contact lookup unavailable/);
+  assert.match(textOf(await station.creator({ attributes:{} })), /does not identify a department/);
 });
 
-test('appends once and preserves saved Department popup content', () => {
+test('appends a CustomContent instance once, preserves saved content, and rejects raw function entries', () => {
   const saved = { title:'Saved title', content:[{type:'text',text:'Saved authoritative content'}] };
-  const contact = createNerisContactContent({ resolver:async()=>null, documentRef:fakeDocument });
+  const contact = createNerisContactContent({ CustomContent:FakeCustomContent, resolver:async()=>null, documentRef:fakeDocument });
+  const rawFunction = async () => fakeDocument.createElement('section');
+  appendNerisContactContent(saved, rawFunction);
+  assert.equal(saved.content.length, 1);
   appendNerisContactContent(saved, contact);
   appendNerisContactContent(saved, contact);
   assert.equal(saved.title, 'Saved title');
   assert.equal(saved.content[0].text, 'Saved authoritative content');
   assert.equal(saved.content.length, 2);
+  assert.ok(saved.content[1] instanceof FakeCustomContent);
+  assert.equal(typeof saved.content[1].creator, 'function');
+  assert.deepEqual(saved.content[1].outFields, ['*']);
+  assert.equal(saved.content.some(item => typeof item === 'function'), false);
   assert.equal(hasNerisContactContent(saved), true);
 });
 
@@ -152,6 +165,11 @@ test('static integration covers every NERIS popup, department ID propagation, sa
   assert.match(app, /title:'NERIS Station Search Results'[\s\S]*deps\.stationContactContent/);
   assert.match(app, /nerisPopupTemplateSpec\(context\.stationContactContent\)/);
   assert.equal((app.match(/createNerisContactContent\(/g) || []).length, 2);
+  assert.match(app, /'esri\/popup\/content\/CustomContent'/);
+  assert.match(app, /PopupTemplate,CustomContent,route,RouteParameters/);
+  assert.equal((app.match(/createNerisContactContent\(\{CustomContent,resolver:/g) || []).length, 2);
+  assert.match(moduleSource, /new CustomContent\(\{ outFields: \['\*'\], creator \}\)/);
+  assert.doesNotMatch(app, /\}\],deps\.stationContactContent\]\}/);
   assert.match(app, /stationQuery\.outFields=\[[^\]]*'department_neris_id'/);
   assert.match(discovery, /departmentId: value\(attributes\.department_neris_id\)/);
   assert.match(app, /DepartmentId:candidate\.departmentId/);
@@ -165,8 +183,8 @@ test('static integration covers every NERIS popup, department ID propagation, sa
     assert.match(text, /phone(?: and |\/)email/i);
     assert.match(text, /operational availability/i);
   }
-  assert.match(index, /app\.js\?v=20261113-1/);
-  assert.match(index, /app\.css\?v=20261113-1/);
-  assert.match(app, /neris-contact\.js\?v=20261113-1/);
-  assert.match(reference, /neris-contact\.js\?v=20261113-1/);
+  assert.match(index, /app\.js\?v=20261113-2/);
+  assert.match(index, /app\.css\?v=20261113-2/);
+  assert.match(app, /neris-contact\.js\?v=20261113-2/);
+  assert.match(reference, /neris-contact\.js\?v=20261113-2/);
 });

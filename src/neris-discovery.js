@@ -173,7 +173,7 @@ export function nerisPopupTemplateSpec(contactContent) {
       ]
     }]
   };
-  if (typeof contactContent === 'function') popupTemplate.content.push(contactContent);
+  if (contactContent && typeof contactContent === 'object' && typeof contactContent.creator === 'function') popupTemplate.content.push(contactContent);
   return popupTemplate;
 }
 

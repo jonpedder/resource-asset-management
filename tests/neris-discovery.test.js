@@ -91,8 +91,9 @@ test('uses responsive bounded selection padding that reserves docked-popup space
   assert.deepEqual(nerisSelectionPadding(), nerisSelectionPadding(720));
 });
 
-test('builds the 4.33 NERIS popup contract with Arcade summaries and exact warning', () => {
-  const popup = nerisPopupTemplateSpec();
+test('builds the 4.33 NERIS popup contract with Arcade summaries, CustomContent, and exact warning', () => {
+  const contactContent = { type:'custom', outFields:['*'], creator:async()=>null };
+  const popup = nerisPopupTemplateSpec(contactContent);
   assert.equal(popup.outFields[0], '*');
   assert.deepEqual(popup.expressionInfos.map(info=>info.name), ['route-summary','station-summary','availability-text']);
   assert.match(popup.expressionInfos[0].expression, /RouteMiles/);
@@ -101,4 +102,9 @@ test('builds the 4.33 NERIS popup contract with Arcade summaries and exact warni
   assert.ok(popup.expressionInfos[2].expression.includes(NERIS_AVAILABILITY));
   const fields = popup.content[0].fieldInfos.map(info=>info.fieldName);
   assert.deepEqual(fields, ['UnitDesignation','UnitId','ApparatusType','expression/station-summary','DepartmentName','expression/route-summary','RingMiles','expression/availability-text']);
+  assert.equal(popup.content[1], contactContent);
+  assert.equal(typeof popup.content[1].creator, 'function');
+  assert.deepEqual(popup.content[1].outFields, ['*']);
+  assert.equal(popup.content.some(item => typeof item === 'function'), false);
+  assert.equal(nerisPopupTemplateSpec(async()=>null).content.length, 1);
 });

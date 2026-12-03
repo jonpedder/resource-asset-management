@@ -3,6 +3,7 @@ export const NERIS_CONTACT_CACHE_MAX_ENTRIES = 100;
 
 const value = input => input == null ? '' : String(input).trim();
 const CONTACT_MARKER = '__nerisContactContent';
+const contactContentInstances = typeof WeakSet === 'function' ? new WeakSet() : new Set();
 const PHONE_FIELDS = Object.freeze(['phone', 'phone_number', 'telephone', 'contact_phone']);
 const EMAIL_FIELDS = Object.freeze(['email', 'email_address', 'contact_email']);
 
@@ -177,9 +178,31 @@ function buildMessage(documentRef, message) {
   return root;
 }
 
-export function createNerisContactContent({ resolver, mode = 'station', documentRef = globalThis.document, now = () => new Date() } = {}) {
+function markNerisContactContent(content) {
+  contactContentInstances.add(content);
+  for (const target of [content, content.creator]) {
+    try {
+      Object.defineProperty(target, CONTACT_MARKER, { value: true, configurable: false, enumerable: false });
+    } catch {
+      // ArcGIS Accessor instances can reject expando properties; the WeakSet/Set remains authoritative.
+    }
+  }
+  return content;
+}
+
+function isNerisContactContent(content) {
+  if (!content || (typeof content !== 'object' && typeof content !== 'function')) return false;
+  return contactContentInstances.has(content) || content[CONTACT_MARKER] === true || content.creator?.[CONTACT_MARKER] === true;
+}
+
+function isCustomContentInstance(content) {
+  return Boolean(content && typeof content === 'object' && typeof content.creator === 'function');
+}
+
+export function createNerisContactContent({ CustomContent, resolver, mode = 'station', documentRef = globalThis.document, now = () => new Date() } = {}) {
+  if (typeof CustomContent !== 'function') throw new TypeError('The ArcGIS CustomContent constructor is required.');
   if (typeof resolver !== 'function') throw new TypeError('A NERIS contact resolver is required.');
-  const content = async input => {
+  const creator = async input => {
     const identity = identityFromAttributes(popupAttributes(input), mode);
     if (!identity.departmentId && !identity.departmentName) return buildMessage(documentRef, 'Contact lookup unavailable: this record does not identify a department.');
     try {
@@ -190,18 +213,18 @@ export function createNerisContactContent({ resolver, mode = 'station', document
       return buildMessage(documentRef, 'Contact lookup unavailable. Other popup details remain available.');
     }
   };
-  content[CONTACT_MARKER] = true;
-  return content;
+  return markNerisContactContent(new CustomContent({ outFields: ['*'], creator }));
 }
 
 export function appendNerisContactContent(popupTemplate, contactContent) {
-  if (!popupTemplate || typeof contactContent !== 'function') return popupTemplate;
+  if (!popupTemplate || !isCustomContentInstance(contactContent)) return popupTemplate;
+  if (!isNerisContactContent(contactContent)) markNerisContactContent(contactContent);
   const existing = popupTemplate.content?.toArray ? popupTemplate.content.toArray() : Array.isArray(popupTemplate.content) ? [...popupTemplate.content] : popupTemplate.content == null ? [] : [popupTemplate.content];
-  if (!existing.some(item => item?.[CONTACT_MARKER])) popupTemplate.content = [...existing, contactContent];
+  if (!existing.some(isNerisContactContent)) popupTemplate.content = [...existing, contactContent];
   return popupTemplate;
 }
 
 export function hasNerisContactContent(popupTemplate) {
   const content = popupTemplate?.content?.toArray ? popupTemplate.content.toArray() : Array.isArray(popupTemplate?.content) ? popupTemplate.content : [popupTemplate?.content];
-  return content.some(item => item?.[CONTACT_MARKER]);
+  return content.some(isNerisContactContent);
 }
