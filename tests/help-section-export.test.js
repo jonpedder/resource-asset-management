@@ -124,10 +124,10 @@ test('Help, docs, styles, and cache versions document both export modes',async()
   assert.match(settings,/exportHelp\(\[topic\]/);
   assert.match(settings,/ensureHelpSectionToolbar\(card,document,printHelpSection\)/);
   assert.match(css,/\.help-section-pdf-button/);
-  assert.match(svg,/Complete guide PDF/);
+  assert.match(svg,/Download complete guide PDF/);
   assert.match(svg,/Download this section PDF/);
-  assert.match(html,/styles\/app\.css\?v=20261117-1/);
-  assert.match(html,/src\/settings\.js\?v=20261117-1/);
-  assert.match(html,/settings-help\.svg\?v=20261117-1/);
-  assert.match(settings,/help-export\.js\?v=20261117-1/);
+  assert.match(html,/styles\/app\.css\?v=20261119-1/);
+  assert.match(html,/src\/settings\.js\?v=20261119-1/);
+  assert.match(html,/settings-help\.svg\?v=20261119-1/);
+  assert.match(settings,/help-export\.js\?v=20261119-1/);
 });

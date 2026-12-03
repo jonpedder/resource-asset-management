@@ -33,7 +33,7 @@ test('three accessible versioned NERIS illustrations are embedded and included b
     assert.match(svg,/<title id="title">[^<]+<\/title>/);
     assert.match(svg,/<desc id="desc">[^<]+<\/desc>/);
     assert.doesNotMatch(svg,/<image\b|href="(?:https?:|data:)/);
-    const version=name==='neris-discovery-workflow'?'20261116-1':'20261115-1';
+    const version='20261119-1';
     assert.match(html,new RegExp(`assets/help/${name}\\.svg\\?v=${version}" alt="[^"]+"`));
     assert.match(settings,new RegExp(`'${name}':'\\./assets/help/${name}\\.svg\\?v=${version}'`));
   }
@@ -43,7 +43,7 @@ test('three accessible versioned NERIS illustrations are embedded and included b
   assert.match(settings,/helpTopicFromCard/);
   assert.match(settings,/imageUrls:helpImageUrls,loadImage:loadPdfLogo/);
   assert.match(html,/all three annotated NERIS workflow screenshots/);
-  assert.match(html,/styles\/app\.css\?v=20261117-1/);
-  assert.match(html,/src\/settings\.js\?v=20261117-1/);
-  assert.match(settings,/help-pdf\.js\?v=20261115-1/);
+  assert.match(html,/styles\/app\.css\?v=20261119-1/);
+  assert.match(html,/src\/settings\.js\?v=20261119-1/);
+  assert.match(settings,/help-pdf\.js\?v=20261119-1/);
 });

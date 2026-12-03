@@ -95,11 +95,11 @@ test('Help, operator guide, and workflow illustration explain and show apparatus
     readFile(new URL('assets/help/neris-discovery-workflow.svg',root),'utf8')
   ]);
   for(const content of [html,guide]){
-    assert.match(content,/Every authoritative NERIS Unit layer apparatus enum has a matching/);
+    assert.match(content,/49 authoritative NERIS Unit apparatus types/);
     assert.match(content,/badge/);
   }
   assert.match(svg,/left-side apparatus-type badges/);
   assert.equal((svg.match(/class="apparatus-badge"/g)||[]).length,3);
   for(const code of ['ENG','LT','TEN'])assert.match(svg,new RegExp(`>${code}<`));
-  assert.match(html,/neris-discovery-workflow\.svg\?v=20261116-1/);
+  assert.match(html,/neris-discovery-workflow\.svg\?v=20261119-1/);
 });

@@ -97,5 +97,5 @@ test('Help, guide, and screenshot document Create email, blank recipient, and mi
   }
   assert.match(svg,/visible Create email action/);
   assert.match(svg,/>Create email<\/text>/);
-  assert.match(help,/neris-discovery-workflow\.svg\?v=20261116-1/);
+  assert.match(help,/neris-discovery-workflow\.svg\?v=20261119-1/);
 });

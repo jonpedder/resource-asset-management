@@ -1,21 +1,21 @@
 import { loadConfig, saveConfigOverrides, clearConfigOverrides } from './config.js?v=20261108-1';
 import { applyPresentation } from './presentation.js';
 import { loadPdfLogo } from './audit-pdf.js?v=20261029-8';
-import { buildHelpPdf } from './help-pdf.js?v=20261115-1';
-import { ensureHelpSectionToolbar, helpPdfFilename, helpTopicFromCard, runHelpPdfExport } from './help-export.js?v=20261117-1';
+import { buildHelpPdf } from './help-pdf.js?v=20261119-1';
+import { ensureHelpSectionToolbar, helpPdfFilename, helpTopicFromCard, runHelpPdfExport } from './help-export.js?v=20261119-1';
 
 const $=id=>document.getElementById(id);
 let config;
 let draftLogo='';
 const defaults={colors:{navy:'#003b5c',background:'#071824',panel:'#0c2231',panelAlt:'#123247',accent:'#f2a900',text:'#f4f7f9',muted:'#afc3cf',border:'#28495b'},statusColors:{Available:'#36b37e',Committed:'#3498db','En Route':'#f2c94c','Out of Service':'#d9364f',Demobilized:'#95a5a6'}};
 const helpImageUrls={
-  'operations-workspace':'./assets/help/operations-workspace.svg?v=20261115-1',
-  'neris-search-contact':'./assets/help/neris-search-contact.svg?v=20261115-1',
-  'neris-discovery-workflow':'./assets/help/neris-discovery-workflow.svg?v=20261116-1',
-  'neris-report-workflow':'./assets/help/neris-report-workflow.svg?v=20261115-1',
-  'approval-workspace':'./assets/help/approval-workspace.svg?v=20261115-1',
-  'report-samples':'./assets/help/report-samples.svg?v=20261115-1',
-  'settings-help':'./assets/help/settings-help.svg?v=20261117-1'
+  'operations-workspace':'./assets/help/operations-workspace.svg?v=20261119-1',
+  'neris-search-contact':'./assets/help/neris-search-contact.svg?v=20261119-1',
+  'neris-discovery-workflow':'./assets/help/neris-discovery-workflow.svg?v=20261119-1',
+  'neris-report-workflow':'./assets/help/neris-report-workflow.svg?v=20261119-1',
+  'approval-workspace':'./assets/help/approval-workspace.svg?v=20261119-1',
+  'report-samples':'./assets/help/report-samples.svg?v=20261119-1',
+  'settings-help':'./assets/help/settings-help.svg?v=20261119-1'
 };
 
 function toast(message,kind='success'){const n=document.createElement('div');n.className=`toast ${kind}`;n.textContent=message;$('toastRegion').append(n);setTimeout(()=>n.remove(),4000);}

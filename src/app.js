@@ -12,8 +12,8 @@ import { addNerisDepartmentLayer, createCombinedMapSearch, createNerisDepartment
 import { appendNerisContactContent, createNerisContactContent, createNerisContactResolver } from './neris-contact.js?v=20261113-2';
 import { nerisStationRenderer, nerisStationSymbol } from './neris-symbols.js?v=20261113-2';
 import { nerisApparatusSymbol } from './neris-apparatus-symbols.js?v=20261115-1';
-import { NERIS_REPORT_MAP_HEIGHT, NERIS_REPORT_MAP_WIDTH, calculateScaleBar, composeNerisReportMap } from './neris-report-map.js?v=20261118-1';
-import { reportMapScreenshotOptions, screenshotDataUrlToImage } from './report-map-quality.js?v=20261118-1';
+import { NERIS_REPORT_MAP_HEIGHT, NERIS_REPORT_MAP_WIDTH, calculateScaleBar, composeNerisReportMap } from './neris-report-map.js?v=20261119-1';
+import { reportMapScreenshotOptions, screenshotDataUrlToImage } from './report-map-quality.js?v=20261119-1';
 import { buildNerisApparatusReport } from './neris-apparatus-report.js?v=20261109-1';
 import { updateNerisHeaderCounts } from './neris-counts.js?v=20261109-1';
 
