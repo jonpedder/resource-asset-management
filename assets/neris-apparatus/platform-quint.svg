@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">NERIS Quint Aerial Platform apparatus badge</title>
+  <desc id="desc">Dark navy and gold badge with a white quint aerial platform pictogram, red NERIS flame accent, and PQ type code.</desc>
+  <rect x="2" y="2" width="60" height="60" rx="10" fill="#071824" stroke="#F2A900" stroke-width="3"/>
+  <path d="M9 18c-3-5 2-8 4-12 1 4 5 5 4 10-1 5-7 7-8 2z" fill="#D9364F"/><path d="M12 18c-1-2 1-4 2-6 0 3 2 3 1 5 0 2-2 3-3 1z" fill="#F4F7F9"/>
+  <path d="M13 32h35l4 7H13z" fill="#F4F7F9"/><path d="M19 31L47 17M20 25l24 6M26 22l3 6m5-10 3 7m5-10 3 7" stroke="#F2A900" stroke-width="2"/><rect x="43" y="16" width="9" height="6" rx="1" fill="#D9364F"/><circle cx="21" cy="41" r="4" fill="#071824"/><circle cx="45" cy="41" r="4" fill="#071824"/>
+  <rect x="8" y="48" width="48" height="10" rx="3" fill="#003B5C" stroke="#F2A900"/>
+  <text x="32" y="56" fill="#F4F7F9" font-family="Arial,Helvetica,sans-serif" font-size="8" font-weight="700" text-anchor="middle">PQ</text>
+</svg>
