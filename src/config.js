@@ -40,6 +40,11 @@ export function validateConfig(config) {
   if (!/^https:\/\//i.test(config.portalUrl) || !/^https:\/\//i.test(config.featureServiceUrl)) throw new Error('Portal and feature service URLs must use HTTPS.');
   const selectionScale=Number(config.mapNavigation?.resourceSelectionScale??24000);
   if (!Number.isFinite(selectionScale) || selectionScale < 100 || selectionScale > 100000000) throw new Error('Resource selection zoom scale must be between 100 and 100,000,000.');
+  if (config.neris) {
+    if (!/^[a-f0-9]{32}$/i.test(config.neris.itemId || '')) throw new Error('NERIS itemId must contain 32 hexadecimal characters.');
+    const departmentLayerId=Number(config.neris.departmentLayerId);
+    if (!Number.isInteger(departmentLayerId) || departmentLayerId < 0) throw new Error('NERIS departmentLayerId must be a nonnegative integer.');
+  }
   if (config.neris && config.neris.enabled !== false) {
     if (!/^https:\/\//i.test(config.neris?.serviceUrl || '')) throw new Error('NERIS service URL must use HTTPS.');
     const rings=(config.neris?.ringsMiles||[]).map(Number);

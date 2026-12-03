@@ -1,4 +1,4 @@
-import { loadConfig, saveConfigOverrides, clearConfigOverrides } from './config.js';
+import { loadConfig, saveConfigOverrides, clearConfigOverrides } from './config.js?v=20261108-1';
 import { applyPresentation } from './presentation.js';
 import { loadPdfLogo } from './audit-pdf.js?v=20261029-8';
 import { buildHelpPdf } from './help-pdf.js?v=20261028-3';

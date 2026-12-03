@@ -20,6 +20,8 @@
   "mapNavigation": { "resourceSelectionScale": 24000 },
   "neris": {
     "enabled": true,
+    "itemId": "0ac459746be44023a1b33ba00bb5f628",
+    "departmentLayerId": 0,
     "serviceUrl": "https://services5.arcgis.com/lPbcyJOcoLyZmvo6/arcgis/rest/services/NERIS%20Public%20Fire%20Departments/FeatureServer",
     "stationLayerId": 1,
     "unitTableId": 3,

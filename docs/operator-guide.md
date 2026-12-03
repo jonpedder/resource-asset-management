@@ -82,6 +82,14 @@ Workflow Manager is authoritative. Never edit `RequestStatus` to simulate comple
 
 Persona filters are convenience views, not authorization. ArcGIS group membership and Workflow Manager roles enforce access.
 
+## Use the NERIS Department reference layer
+
+- Open **Layers** and turn on **NERIS Fire Departments** when department boundaries or locations are needed. It starts off to keep the operational map uncluttered.
+- Open the **Search NERIS fire departments** tool in the map's top-right tool stack. Search by department name, NERIS ID, city, state, or ZIP. Search works even while the reference layer is off.
+- Choose a result to navigate to the department and open the rich popup supplied by the authoritative public NERIS portal item.
+- When the layer is on, clicking a department uses that same saved popup and does not select or open a request for a local Resource beneath it. The separate **NERIS Station Search Results** discovery layer remains dedicated to apparatus discovery.
+- The reference layer is listed immediately above **USA Storm Reports** when that group is present. Use **Legend** after turning the layer on to read its item-managed symbols.
+
 ## Discover public apparatus with NERIS
 
 1. Open the **NERIS** inventory tab.
