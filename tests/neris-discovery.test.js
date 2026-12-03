@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_SELECTED_NERIS_RINGS_MILES, NERIS_AVAILABILITY, buildNerisCandidates, discoveryRing, nerisRequestAttributes, normalizeApparatusTypes, normalizeRings, rankByDrivingTime, reuseNerisStationRoutes, sqlIn, uniqueNerisStations } from '../src/neris-discovery.js';
+import { DEFAULT_SELECTED_NERIS_RINGS_MILES, NERIS_AVAILABILITY, buildNerisCandidates, discoveryRing, nerisPopupTemplateSpec, nerisRequestAttributes, normalizeApparatusTypes, normalizeRings, rankByDrivingTime, reuseNerisStationRoutes, sameNerisCandidate, sqlIn, uniqueNerisStations } from '../src/neris-discovery.js';
 
 test('normalizes discovery rings and defaults selection to 10 miles only', () => {
   assert.deepEqual(DEFAULT_SELECTED_NERIS_RINGS_MILES, [10]);
@@ -72,4 +72,24 @@ test('escapes values used in batched station and multi-type unit queries', () =>
   assert.equal(sqlIn('type', ['Engine', "Chief's Vehicle"]), "type IN ('Engine','Chief''s Vehicle')");
   assert.equal(sqlIn('station_neris_id', ["A'1", 'B']), "station_neris_id IN ('A''1','B')");
   assert.equal(sqlIn('station_neris_id', []), '1=0');
+});
+
+test('identifies the exact NERIS unit rather than treating a station as the selection', () => {
+  const first = { stationId:'S1', unitId:'U1' };
+  assert.equal(sameNerisCandidate(first, { stationId:'S1', unit:{neris_id:'U1'} }), true);
+  assert.equal(sameNerisCandidate(first, { stationId:'S1', unitId:'U2' }), false);
+  assert.equal(sameNerisCandidate(first, { stationId:'S2', unitId:'U1' }), false);
+  assert.equal(sameNerisCandidate(null, first), false);
+});
+
+test('builds the 4.33 NERIS popup contract with Arcade summaries and exact warning', () => {
+  const popup = nerisPopupTemplateSpec();
+  assert.equal(popup.outFields[0], '*');
+  assert.deepEqual(popup.expressionInfos.map(info=>info.name), ['route-summary','station-summary','availability-text']);
+  assert.match(popup.expressionInfos[0].expression, /RouteMiles/);
+  assert.match(popup.expressionInfos[0].expression, /RouteMinutes/);
+  assert.match(popup.expressionInfos[1].expression, /StationAddress/);
+  assert.ok(popup.expressionInfos[2].expression.includes(NERIS_AVAILABILITY));
+  const fields = popup.content[0].fieldInfos.map(info=>info.fieldName);
+  assert.deepEqual(fields, ['UnitDesignation','UnitId','ApparatusType','expression/station-summary','DepartmentName','expression/route-summary','RingMiles','expression/availability-text']);
 });

@@ -118,6 +118,54 @@ export function rankByDrivingTime(candidates = []) {
   });
 }
 
+export function nerisCandidateKey(candidate = {}) {
+  const unit = candidate.unit || {};
+  return [value(candidate.stationId), value(candidate.unitId || unit.neris_id)].join('::');
+}
+
+export function sameNerisCandidate(left, right) {
+  if (!left || !right) return false;
+  const leftKey = nerisCandidateKey(left), rightKey = nerisCandidateKey(right);
+  return leftKey !== '::' && leftKey === rightKey;
+}
+
+export function nerisPopupTemplateSpec() {
+  return {
+    title: 'NERIS apparatus: {UnitDesignation}',
+    outFields: ['*'],
+    expressionInfos: [
+      {
+        name: 'route-summary',
+        title: 'Driving route',
+        expression: `var miles = Number($feature.RouteMiles);\nvar minutes = Number($feature.RouteMinutes);\nreturn Text(miles, '#,##0.0') + ' miles · ' + Text(minutes, '#,##0') + ' minutes';`
+      },
+      {
+        name: 'station-summary',
+        title: 'Station',
+        expression: `var station = DefaultValue($feature.StationName, 'Unnamed station');\nvar address = DefaultValue($feature.StationAddress, 'Address not listed');\nreturn station + ' — ' + address;`
+      },
+      {
+        name: 'availability-text',
+        title: 'Availability',
+        expression: `return '${NERIS_AVAILABILITY}';`
+      }
+    ],
+    content: [{
+      type: 'fields',
+      fieldInfos: [
+        { fieldName: 'UnitDesignation', label: 'Unit designation' },
+        { fieldName: 'UnitId', label: 'Unit ID' },
+        { fieldName: 'ApparatusType', label: 'Apparatus type' },
+        { fieldName: 'expression/station-summary', label: 'Station / address' },
+        { fieldName: 'DepartmentName', label: 'Department' },
+        { fieldName: 'expression/route-summary', label: 'Route' },
+        { fieldName: 'RingMiles', label: 'Discovery ring (miles)', format: { places: 0, digitSeparator: true } },
+        { fieldName: 'expression/availability-text', label: 'Availability' }
+      ]
+    }]
+  };
+}
+
 export function isNerisRequest(requestOrAttributes) {
   const attributes = requestOrAttributes?.attributes || requestOrAttributes || {};
   return value(attributes.ResourceSource).toUpperCase() === 'NERIS';
