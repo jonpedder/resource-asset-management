@@ -71,53 +71,53 @@ function drawIncident(ctx, x, y) {
   ctx.rotate(Math.PI / 4);
   ctx.fillStyle = '#d9364f';
   ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 4;
-  ctx.fillRect(-10, -10, 20, 20);
-  ctx.strokeRect(-10, -10, 20, 20);
+  ctx.lineWidth = 6;
+  ctx.fillRect(-18, -18, 36, 36);
+  ctx.strokeRect(-18, -18, 36, 36);
   ctx.restore();
 }
 
 function drawLegend(ctx, stationIcon) {
-  const x = 42, y = 42, width = 440, height = 286;
+  const x = 42, y = 42, width = 650, height = 430;
   ctx.fillStyle = 'rgba(7, 24, 36, 0.94)';
   ctx.strokeStyle = '#f2a900';
-  ctx.lineWidth = 3;
-  roundedPanel(ctx, x, y, width, height, 18);
+  ctx.lineWidth = 4;
+  roundedPanel(ctx, x, y, width, height, 20);
   ctx.fillStyle = '#f2a900';
-  ctx.font = '700 25px "Avenir Next", Arial, sans-serif';
-  ctx.fillText('MAP LEGEND', x + 28, y + 42);
+  ctx.font = '700 40px "Avenir Next", Arial, sans-serif';
+  ctx.fillText('MAP LEGEND', x + 34, y + 62);
   ctx.strokeStyle = 'rgba(242, 169, 0, 0.55)';
-  ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(x + 28, y + 58); ctx.lineTo(x + width - 28, y + 58); ctx.stroke();
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(x + 34, y + 84); ctx.lineTo(x + width - 34, y + 84); ctx.stroke();
   ctx.fillStyle = '#ffffff';
-  ctx.font = '600 23px "Avenir Next", Arial, sans-serif';
-  const rows = [y + 94, y + 145, y + 196, y + 247];
-  drawIncident(ctx, x + 49, rows[0] - 7);
-  ctx.drawImage(stationIcon, x + 30, rows[1] - 29, 38, 38);
-  ctx.strokeStyle = '#f2a900'; ctx.lineWidth = 9; ctx.setLineDash([]);
-  ctx.beginPath(); ctx.moveTo(x + 28, rows[2] - 8); ctx.lineTo(x + 70, rows[2] - 8); ctx.stroke();
-  ctx.fillStyle = 'rgba(242, 169, 0, 0.14)'; ctx.strokeStyle = '#f2a900'; ctx.lineWidth = 4; ctx.setLineDash([10, 7]);
-  ctx.fillRect(x + 29, rows[3] - 28, 40, 27); ctx.strokeRect(x + 29, rows[3] - 28, 40, 27); ctx.setLineDash([]);
+  ctx.font = '600 38px "Avenir Next", Arial, sans-serif';
+  const rows = [y + 142, y + 228, y + 314, y + 400];
+  drawIncident(ctx, x + 66, rows[0] - 13);
+  ctx.drawImage(stationIcon, x + 38, rows[1] - 50, 58, 58);
+  ctx.strokeStyle = '#f2a900'; ctx.lineWidth = 13; ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x + 34, rows[2] - 13); ctx.lineTo(x + 98, rows[2] - 13); ctx.stroke();
+  ctx.fillStyle = 'rgba(242, 169, 0, 0.14)'; ctx.strokeStyle = '#f2a900'; ctx.lineWidth = 6; ctx.setLineDash([14, 10]);
+  ctx.fillRect(x + 36, rows[3] - 47, 60, 38); ctx.strokeRect(x + 36, rows[3] - 47, 60, 38); ctx.setLineDash([]);
   ctx.fillStyle = '#ffffff';
-  NERIS_REPORT_LEGEND_ENTRIES.forEach((entry, index) => ctx.fillText(entry, x + 90, rows[index]));
+  NERIS_REPORT_LEGEND_ENTRIES.forEach((entry, index) => ctx.fillText(entry, x + 130, rows[index]));
 }
 
 function drawScaleBar(ctx, scale, width, height, attribution) {
   const barWidth = Math.min(scale.pixels, 560);
-  const panelWidth = Math.max(330, barWidth + 76);
-  const x = width - panelWidth - 38, y = height - 132;
+  const panelWidth = Math.max(400, barWidth + 100);
+  const x = width - panelWidth - 38, y = height - 174;
   ctx.fillStyle = 'rgba(7, 24, 36, 0.88)';
   ctx.strokeStyle = 'rgba(242, 169, 0, 0.75)';
-  ctx.lineWidth = 2;
-  roundedPanel(ctx, x, y, panelWidth, 91, 14);
-  const left = x + 38, top = y + 45;
-  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6; ctx.setLineDash([]);
+  ctx.lineWidth = 3;
+  roundedPanel(ctx, x, y, panelWidth, 130, 16);
+  const left = x + 50, top = y + 60;
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 8; ctx.setLineDash([]);
   ctx.beginPath(); ctx.moveTo(left, top); ctx.lineTo(left + barWidth, top); ctx.stroke();
-  ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.moveTo(left, top - 11); ctx.lineTo(left, top + 11); ctx.moveTo(left + barWidth, top - 11); ctx.lineTo(left + barWidth, top + 11); ctx.stroke();
-  ctx.fillStyle = '#ffffff'; ctx.font = '700 22px "Avenir Next", Arial, sans-serif';
-  ctx.textAlign = 'center'; ctx.fillText(scale.label, left + barWidth / 2, y + 78);
-  ctx.textAlign = 'right'; ctx.font = '500 16px "Avenir Next", Arial, sans-serif';
+  ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(left, top - 16); ctx.lineTo(left, top + 16); ctx.moveTo(left + barWidth, top - 16); ctx.lineTo(left + barWidth, top + 16); ctx.stroke();
+  ctx.fillStyle = '#ffffff'; ctx.font = '700 34px "Avenir Next", Arial, sans-serif';
+  ctx.textAlign = 'center'; ctx.fillText(scale.label, left + barWidth / 2, y + 113);
+  ctx.textAlign = 'right'; ctx.font = '500 21px "Avenir Next", Arial, sans-serif';
   ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fillText(attribution, width - 42, height - 14);
   ctx.textAlign = 'left';
 }
