@@ -29,7 +29,7 @@ test('NERIS toggle clearing restores the first pre-selection viewpoint',()=>{
 test('NERIS My Location gives geodesicBuffer an ArcGIS Point instead of a raw coordinate literal',()=>{
   const myLocation=source.match(/async function useNerisMyLocation\(\)\{[\s\S]*?(?=\r?\nasync function solveCandidateRoute)/)?.[0]||'';
   assert.match(source,/'esri\/geometry\/Point'/);
-  assert.match(source,/setupNeris\(\{FeatureLayer,GraphicsLayer,Graphic,PopupTemplate,route,RouteParameters,FeatureSet,locator,Point,geometryEngine\}\)/);
+  assert.match(source,/setupNeris\(\{FeatureLayer,GraphicsLayer,Graphic,PopupTemplate,route,RouteParameters,FeatureSet,locator,Point,geometryEngine,stations:nerisStations\}\)/);
   assert.match(myLocation,/const geometry=new context\.Point\(\{longitude:position\.coords\.longitude,latitude:position\.coords\.latitude,spatialReference:\{wkid:4326\}\}\)/);
   assert.doesNotMatch(myLocation,/const geometry=\{type:'point'/);
   assert.match(myLocation,/locationToAddress\(context\.geocodeUrl,\{location:geometry\}\)/);

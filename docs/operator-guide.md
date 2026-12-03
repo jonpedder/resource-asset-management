@@ -87,9 +87,10 @@ Persona filters are convenience views, not authorization. ArcGIS group membershi
 ## Use the NERIS Department reference layer
 
 - Open **Layers** and turn on **NERIS Fire Departments** when department boundaries or locations are needed. It starts off to keep the operational map uncluttered.
-- Open the **Search NERIS fire departments** tool in the map's top-right tool stack. Search by department name, NERIS ID, city, state, or ZIP. Search works even while the reference layer is off.
-- Choose a result to navigate to the department and open the rich popup supplied by the authoritative public NERIS portal item.
-- When the layer is on, clicking a department uses that same saved popup and does not select or open a request for a local Resource beneath it. The separate **NERIS Station Search Results** discovery layer remains dedicated to apparatus discovery.
+- Open the single **Search addresses and NERIS** tool in the map's top-right tool stack. Address/place search is active by default and behaves like the standard portal locator. Use the small source dropdown in the Search control to switch to **NERIS Fire Departments** or **NERIS Fire Stations**; there is no separate NERIS search control.
+- Search Departments by department name, NERIS ID, city, state, or ZIP. Search Stations by station name, NERIS ID, street address, city, state, or ZIP. Both searches work even while reference/discovery layers are off.
+- Choose a result to navigate to it and open its useful department or station popup. Department results use the department shield/flame icon; station results use the station building/garage icon.
+- When the layer is on, clicking a department uses the authoritative saved layer popup and does not select or open a request for a local Resource beneath it. The separate **NERIS Station Search Results** discovery layer remains dedicated to apparatus discovery.
 - The reference layer is listed immediately above **USA Storm Reports** when that group is present. Use **Legend** after turning the layer on to read its item-managed symbols.
 
 ## Discover public apparatus with NERIS

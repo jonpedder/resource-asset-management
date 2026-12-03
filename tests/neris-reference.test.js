@@ -4,19 +4,28 @@ import { readFile } from 'node:fs/promises';
 import {
   NERIS_DEPARTMENT_SEARCH_FIELDS,
   NERIS_DEPARTMENT_TITLE,
+  NERIS_STATION_SEARCH_FIELDS,
+  NERIS_STATION_TITLE,
   addNerisDepartmentLayer,
+  createCombinedMapSearch,
   createNerisDepartmentLayer,
-  createNerisDepartmentSearch,
+  createNerisStationSearchLayer,
   nerisDepartmentInsertIndex
 } from '../src/neris-reference.js';
 
 const appSource = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
+const operatorGuide = await readFile(new URL('../docs/operator-guide.md', import.meta.url), 'utf8');
+const settingsHelp = await readFile(new URL('../settings.html', import.meta.url), 'utf8');
 
 class CaptureFeatureLayer {
   constructor(options) { Object.assign(this, options); this.options = options; }
 }
 class CaptureSearch {
-  constructor(options) { Object.assign(this, options); this.options = options; }
+  constructor(options) {
+    Object.assign(this, options);
+    this.options = options;
+    this.sources = options.includeDefaultSources ? [{ name:'Portal address/place locator' }] : [];
+  }
 }
 function mapWith(layers) {
   return {
@@ -65,27 +74,63 @@ test('uses deterministic fallback below local operational layers and outside hid
   assert.equal(nerisDepartmentInsertIndex(mapWith([{ title:'Hidden sketch', listMode:'hide', type:'graphics' }])), 0);
 });
 
-test('builds dedicated department Search source with the Department result symbol while layer is initially off', () => {
-  const layer = createNerisDepartmentLayer(CaptureFeatureLayer, { itemId:'0ac459746be44023a1b33ba00bb5f628', departmentLayerId:0 });
-  const search = createNerisDepartmentSearch(CaptureSearch, { id:'view' }, layer);
-  assert.equal(search.includeDefaultSources, false);
+test('builds one 4.33 Search with portal locators first and compact NERIS source switching', () => {
+  const departmentLayer = createNerisDepartmentLayer(CaptureFeatureLayer, { itemId:'0ac459746be44023a1b33ba00bb5f628', departmentLayerId:0 });
+  const stationLayer = createNerisStationSearchLayer(CaptureFeatureLayer, { serviceUrl:'https://example.test/FeatureServer/', stationLayerId:1 });
+  const search = createCombinedMapSearch(CaptureSearch, { id:'view' }, departmentLayer, stationLayer);
+  assert.equal(search.includeDefaultSources, true);
+  assert.equal(search.searchAllEnabled, false);
+  assert.equal(search.activeSourceIndex, 0);
   assert.equal(search.popupEnabled, true);
-  assert.equal(search.sources[0].layer, layer);
-  assert.deepEqual(search.sources[0].searchFields, [...NERIS_DEPARTMENT_SEARCH_FIELDS]);
-  assert.equal(search.sources[0].displayField, 'name');
-  assert.deepEqual(search.sources[0].outFields, ['*']);
-  assert.equal(search.sources[0].zoomScale, 50000);
-  assert.equal(search.sources[0].resultSymbol.type, 'picture-marker');
-  assert.match(search.sources[0].resultSymbol.url, /neris-fire-department\.svg$/);
-  assert.equal(layer.visible, false);
+  assert.equal(Object.hasOwn(search.options, 'locationEnabled'), false);
+  assert.equal(Object.hasOwn(search.options, 'placeholder'), false);
+  assert.equal(search.sources.length, 3);
+  assert.equal(search.sources[0].name, 'Portal address/place locator');
+  assert.equal(Object.hasOwn(search.options, 'sources'), false);
+
+  const [, departments, stations] = search.sources;
+  assert.equal(departments.name, NERIS_DEPARTMENT_TITLE);
+  assert.equal(departments.layer, departmentLayer);
+  assert.deepEqual(departments.searchFields, [...NERIS_DEPARTMENT_SEARCH_FIELDS]);
+  assert.equal(departments.displayField, 'name');
+  assert.equal(departments.zoomScale, 50000);
+  assert.equal(departments.resultSymbol.type, 'picture-marker');
+  assert.match(departments.resultSymbol.url, /neris-fire-department\.svg$/);
+  assert.match(departments.popupTemplate.title, /\{name\}/);
+
+  assert.equal(stations.name, NERIS_STATION_TITLE);
+  assert.equal(stations.layer, stationLayer);
+  assert.deepEqual(stations.searchFields, [...NERIS_STATION_SEARCH_FIELDS]);
+  assert.equal(stations.displayField, 'station_name');
+  assert.equal(stations.zoomScale, 24000);
+  assert.equal(stations.resultSymbol.type, 'picture-marker');
+  assert.match(stations.resultSymbol.url, /neris-fire-station\.svg$/);
+  assert.match(stations.popupTemplate.title, /\{station_name\}/);
+  assert.equal(stationLayer.url, 'https://example.test/FeatureServer/1');
+  assert.equal(Object.hasOwn(stationLayer.options, 'definitionExpression'), false);
+  assert.equal(departmentLayer.visible, false);
 });
 
-test('registers the distinct Department layer and Search widgets and protects resource click selection', () => {
+test('registers one combined Search Expand, reuses the raw station layer, and protects resource click selection', () => {
   assert.match(appSource, /window\.__esriLayers\[NERIS_DEPARTMENT_TITLE\]=nerisDepartmentLayer/);
-  assert.match(appSource, /nerisDepartmentSearchExpand:new Expand/);
+  assert.match(appSource, /const nerisStations=createNerisStationSearchLayer\(FeatureLayer,cfg\.neris\)/);
+  assert.match(appSource, /const search=createCombinedMapSearch\(Search,view,nerisDepartmentLayer,nerisStations\)/);
+  assert.match(appSource, /searchExpand:new Expand\([^\n]*tooltip:'Search addresses and NERIS'/);
+  assert.match(appSource, /view\.ui\.add\(\[widgets\.layers,widgets\.basemap,widgets\.bookmarks,widgets\.legend,widgets\.searchExpand\],'top-right'\)/);
+  assert.match(appSource, /setupNeris\(\{[^\n]*stations:nerisStations\}\)/);
+  assert.match(appSource, /state\.view\.map\.addMany\(\[ringGraphics,stationLayer,selectionGraphics,hoverGraphics\]\)/);
   assert.match(appSource, /window\.__esriWidgets=widgets/);
   assert.match(appSource, /if\(state\.nerisDepartmentLayer\?\.visible\)[\s\S]*referenceHit[\s\S]*return;[\s\S]*include:\[resource\]/);
   assert.match(appSource, /title:'NERIS Station Search Results'/);
-  assert.match(appSource, /createNerisDepartmentLayer\(FeatureLayer,cfg\.neris\)/);
-  assert.doesNotMatch(appSource, /NERIS Fire Departments[^\n]*popupTemplate/);
+  assert.doesNotMatch(appSource, /nerisDepartmentSearch(?:Expand)?/);
+  assert.equal((appSource.match(/new Expand\(\{view,content:search,/g) || []).length, 1);
+});
+
+test('operator help explains the default address source and the compact NERIS source dropdown', () => {
+  for (const content of [operatorGuide, settingsHelp]) {
+    assert.match(content, /address\/place/i);
+    assert.match(content, /small source dropdown/);
+    assert.match(content, /NERIS Fire Departments/);
+    assert.match(content, /NERIS Fire Stations/);
+  }
 });
