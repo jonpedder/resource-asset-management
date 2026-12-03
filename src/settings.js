@@ -2,8 +2,22 @@ import { loadConfig, saveConfigOverrides, clearConfigOverrides } from './config.
 import { applyPresentation } from './presentation.js';
 import { loadPdfLogo } from './audit-pdf.js?v=20261029-8';
 import { buildHelpPdf } from './help-pdf.js?v=20261115-1';
-const $=id=>document.getElementById(id);let config;let draftLogo='';
+import { ensureHelpSectionToolbar, helpPdfFilename, helpTopicFromCard, runHelpPdfExport } from './help-export.js?v=20261117-1';
+
+const $=id=>document.getElementById(id);
+let config;
+let draftLogo='';
 const defaults={colors:{navy:'#003b5c',background:'#071824',panel:'#0c2231',panelAlt:'#123247',accent:'#f2a900',text:'#f4f7f9',muted:'#afc3cf',border:'#28495b'},statusColors:{Available:'#36b37e',Committed:'#3498db','En Route':'#f2c94c','Out of Service':'#d9364f',Demobilized:'#95a5a6'}};
+const helpImageUrls={
+  'operations-workspace':'./assets/help/operations-workspace.svg?v=20261115-1',
+  'neris-search-contact':'./assets/help/neris-search-contact.svg?v=20261115-1',
+  'neris-discovery-workflow':'./assets/help/neris-discovery-workflow.svg?v=20261116-1',
+  'neris-report-workflow':'./assets/help/neris-report-workflow.svg?v=20261115-1',
+  'approval-workspace':'./assets/help/approval-workspace.svg?v=20261115-1',
+  'report-samples':'./assets/help/report-samples.svg?v=20261115-1',
+  'settings-help':'./assets/help/settings-help.svg?v=20261117-1'
+};
+
 function toast(message,kind='success'){const n=document.createElement('div');n.className=`toast ${kind}`;n.textContent=message;$('toastRegion').append(n);setTimeout(()=>n.remove(),4000);}
 function setTab(name){for(const key of ['preferences','configuration','help','video']){const active=key===name;$(`${key}Panel`).hidden=!active;$(`${key}Tab`).classList.toggle('active',active);$(`${key}Tab`).setAttribute('aria-selected',String(active));}const readOnly=name==='help'||name==='video';$('save').hidden=readOnly;$('reset').hidden=readOnly;history.replaceState(null,'',name==='video'?'#demo-video-guide':name==='help'?'#help':name==='configuration'?'#configuration':'#settings');}
 function logoPreview(url,message=''){draftLogo=url;$('previewLogoImage').hidden=!url;if(url)$('previewLogoImage').src=url;$('logoStatus').textContent=message;}
@@ -18,11 +32,36 @@ function populate(c){config=c;applyPresentation(c);const b=c.branding||{},colors
   const dl=$('configList');dl.replaceChildren();for(const [k,v] of [['Portal',c.portalUrl],['Web Map',c.webmapId],['Feature service',c.featureServiceUrl],['Workflow item',c.workflow?.itemId],['Diagram',c.workflow?.diagramId],['Job template',c.workflow?.jobTemplateId],['OAuth client',c.oauthClientId]]){const dt=document.createElement('dt');dt.textContent=k;const dd=document.createElement('dd');dd.textContent=v||'Not configured';dl.append(dt,dd);}}
 function values(){return{portalUrl:$('portalUrl').value.trim(),oauthClientId:$('oauthClientId').value.trim(),webmapId:$('webmapId').value.trim(),featureServiceUrl:$('featureServiceUrl').value.trim().replace(/\/+$/,''),layers:{resources:Number($('resourcesLayer').value),facilities:Number($('facilitiesLayer').value),requests:Number($('requestsLayer').value)},mapNavigation:{resourceSelectionScale:Number($('resourceSelectionScale').value)},layerVisibility:{resources:$('showResources').checked,facilities:$('showFacilities').checked},branding:{appName:$('appName').value.trim()||'Resource Request System',subtitle:$('subtitle').value.trim(),logoUrl:draftLogo,colors:{navy:$('navy').value,background:$('background').value,panel:$('panel').value,panelAlt:$('panelAlt').value,accent:$('accent').value,text:$('textColor').value,muted:$('muted').value,border:$('border').value}},labels:{inventoryHeading:$('inventoryHeading').value.trim()||'Resource Inventory',filtersHeading:$('filtersHeading').value.trim()||'Filters',signOutButton:$('signOutLabel').value.trim()||'Sign out'},statusColors:{Available:$('statusAvailable').value,Committed:$('statusCommitted').value,'En Route':$('statusEnRoute').value,'Out of Service':$('statusOut').value,Demobilized:$('statusDemobilized').value},operatorDefaults:{openStatus:$('openStatus').checked,compact:$('compact').checked}};}
 function validate(v){if(!/^https:\/\//i.test(v.portalUrl)||!/^https:\/\//i.test(v.featureServiceUrl))throw new Error('Portal and feature service URLs must use HTTPS.');if(!/^[a-f0-9]{32}$/i.test(v.webmapId))throw new Error('Web Map item ID must contain 32 hexadecimal characters.');if(!v.oauthClientId)throw new Error('OAuth client ID is required.');if(!Number.isFinite(v.mapNavigation.resourceSelectionScale)||v.mapNavigation.resourceSelectionScale<100||v.mapNavigation.resourceSelectionScale>100000000)throw new Error('Resource selection zoom scale must be between 100 and 100,000,000.');}
-function helpTopics(){return[...document.querySelectorAll('.help-card')].map(card=>{const blocks=[];for(const node of [...card.children].filter(node=>node.tagName!=='SUMMARY')){if(node.matches('h4'))blocks.push({kind:'subheading',text:node.textContent});else if(node.matches('p'))blocks.push({kind:node.classList.contains('help-callout')?'callout':'paragraph',text:node.textContent});else if(node.matches('ul,ol'))[...node.children].forEach((item,index)=>blocks.push({kind:'list',text:item.textContent,ordered:node.tagName==='OL',number:index+1}));else if(node.matches('figure'))blocks.push({kind:'image',imageKey:node.querySelector('img')?.getAttribute('src')?.split('/').pop()?.split('?')[0]?.replace(/\.svg$/,''),caption:node.querySelector('figcaption')?.textContent||''});}return{title:card.querySelector('summary').textContent,blocks};});}
-async function printHelp(){const button=$('downloadHelpPdf');button.disabled=true;const label=button.textContent;button.textContent='Building PDF…';$('helpPdfStatus').textContent='Preparing branded guide…';try{let logo=null;if(config.branding?.logoUrl)try{logo=await loadPdfLogo(config.branding.logoUrl);}catch(error){console.warn(error.message);toast('The agency logo could not be embedded; the guide will use the EOC mark.','error');}const imageUrls={'operations-workspace':'./assets/help/operations-workspace.svg?v=20261115-1','neris-search-contact':'./assets/help/neris-search-contact.svg?v=20261115-1','neris-discovery-workflow':'./assets/help/neris-discovery-workflow.svg?v=20261116-1','neris-report-workflow':'./assets/help/neris-report-workflow.svg?v=20261115-1','approval-workspace':'./assets/help/approval-workspace.svg?v=20261115-1','report-samples':'./assets/help/report-samples.svg?v=20261115-1','settings-help':'./assets/help/settings-help.svg?v=20261115-1'};const images={};for(const[key,url]of Object.entries(imageUrls))images[key]=await loadPdfLogo(url);const blob=buildHelpPdf(helpTopics(),new Date(),{...config.branding,logo},images);const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='resource-request-system-operator-guide.pdf';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),1000);$('helpPdfStatus').textContent='Operator guide downloaded.';toast('Branded help PDF downloaded.');}catch(error){$('helpPdfStatus').textContent='Download failed.';toast(error.message||'The help PDF could not be generated.','error');}finally{button.textContent=label;button.disabled=false;}}
+
+function helpTopics(){return[...document.querySelectorAll('.help-card')].map(helpTopicFromCard);}
+function exportHelp(topics,button,status,filename,sectionTitle=''){
+  return runHelpPdfExport({
+    button,status,topics,filename,branding:config?.branding||{},imageUrls:helpImageUrls,loadImage:loadPdfLogo,buildPdf:buildHelpPdf,
+    preparingText:sectionTitle?`Preparing “${sectionTitle}”…`:'Preparing complete branded guide…',
+    successText:sectionTitle?'Section PDF downloaded.':'Complete operator guide downloaded.',
+    onLogoError:error=>{console.warn(error.message);toast('The agency logo could not be embedded; the PDF will use the EOC mark.','error');},
+    onSuccess:()=>toast(sectionTitle?'Branded section PDF downloaded.':'Complete branded help PDF downloaded.'),
+    onError:error=>toast(error.message||'The help PDF could not be generated.','error')
+  });
+}
+function printOverallHelp(){return exportHelp(helpTopics(),$('downloadHelpPdf'),$('helpPdfStatus'),helpPdfFilename());}
+function printHelpSection(card,button,status){const topic=helpTopicFromCard(card);return exportHelp([topic],button,status,helpPdfFilename(topic.title),topic.title);}
+
+export function initializeHelpExports(){
+  const overallButton=$('downloadHelpPdf');
+  if(overallButton&&!overallButton.dataset.helpPdfBound){overallButton.dataset.helpPdfBound='true';overallButton.addEventListener('click',printOverallHelp);}
+  for(const card of document.querySelectorAll('.help-card'))ensureHelpSectionToolbar(card,document,printHelpSection);
+}
+
 for(const key of ['preferences','configuration','help','video'])$(`${key}Tab`).onclick=()=>setTab(key);
 document.querySelectorAll('.help-nav a').forEach(link=>link.onclick=()=>{const card=document.querySelector(link.getAttribute('href'));if(card?.tagName==='DETAILS')card.open=true;});
-$('previewLogo').onclick=()=>{const url=$('logo').value.trim();if(url&&!/^https:\/\//i.test(url))return logoPreview('', 'Logo URL must use HTTPS.');logoPreview(url,url?'Logo URL ready to save.':'Default EOC mark selected.');};$('clearLogo').onclick=()=>{$('logo').value='';$('logoUpload').value='';logoPreview('','Default EOC mark selected.');};
-$('logoUpload').onchange=event=>{const file=event.target.files?.[0];if(!file)return;if(!/^image\/(png|jpeg|gif|webp)$/.test(file.type)||file.size>307200){event.target.value='';return logoPreview('','Choose a PNG, JPEG, GIF, or WebP no larger than 300 KB.');}const reader=new FileReader();reader.onload=()=>{ $('logo').value='';logoPreview(String(reader.result),'Uploaded logo ready to save.');};reader.readAsDataURL(file);};
-$('save').onclick=()=>{try{const v=values();validate(v);saveConfigOverrides(v);toast('Settings saved. Reloading…');setTimeout(()=>location.reload(),650);}catch(e){toast(e.message,'error');}};$('reset').onclick=()=>{clearConfigOverrides();toast('Browser overrides removed. Reloading…');setTimeout(()=>location.reload(),500);};$('downloadHelpPdf').onclick=printHelp;const tabForHash=()=>location.hash==='#demo-video-guide'?'video':location.hash==='#help'?'help':location.hash==='#configuration'?'configuration':'preferences';setTab(tabForHash());window.addEventListener('hashchange',()=>setTab(tabForHash()));
+$('previewLogo').onclick=()=>{const url=$('logo').value.trim();if(url&&!/^https:\/\//i.test(url))return logoPreview('', 'Logo URL must use HTTPS.');logoPreview(url,url?'Logo URL ready to save.':'Default EOC mark selected.');};
+$('clearLogo').onclick=()=>{$('logo').value='';$('logoUpload').value='';logoPreview('','Default EOC mark selected.');};
+$('logoUpload').onchange=event=>{const file=event.target.files?.[0];if(!file)return;if(!/^image\/(png|jpeg|gif|webp)$/.test(file.type)||file.size>307200){event.target.value='';return logoPreview('','Choose a PNG, JPEG, GIF, or WebP no larger than 300 KB.');}const reader=new FileReader();reader.onload=()=>{$('logo').value='';logoPreview(String(reader.result),'Uploaded logo ready to save.');};reader.readAsDataURL(file);};
+$('save').onclick=()=>{try{const v=values();validate(v);saveConfigOverrides(v);toast('Settings saved. Reloading…');setTimeout(()=>location.reload(),650);}catch(e){toast(e.message,'error');}};
+$('reset').onclick=()=>{clearConfigOverrides();toast('Browser overrides removed. Reloading…');setTimeout(()=>location.reload(),500);};
+initializeHelpExports();
+const tabForHash=()=>location.hash==='#demo-video-guide'?'video':location.hash==='#help'?'help':location.hash==='#configuration'?'configuration':'preferences';
+setTab(tabForHash());
+window.addEventListener('hashchange',()=>setTab(tabForHash()));
 (async()=>{try{populate(await loadConfig());}catch(e){toast(e.message,'error');}})();

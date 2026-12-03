@@ -62,9 +62,10 @@ Workflow actions are enabled only when the linked job exists, its request Global
 - **NERIS Apparatus Report PDF:** enabled after apparatus discovery ranks at least one result. It snapshots the current incident/search context and ranked list without rerunning discovery. The high-resolution map includes every selected geodesic search ring, readable ring/route/station labels, deduplicated gold routes, numbered NERIS station icons, the incident marker, a CA Security Ops legend, dynamic rounded-mile scale bar, and basemap attribution. The report also includes the route key, result/station counts, and full details for every ranked unit. Map layers, basemap, popup, selection, and viewpoint are restored even if export fails.
 - **Audit History CSV:** spreadsheet-ready selected-request metadata and Workflow Manager audit events.
 - **Audit History PDF:** selected request, movement map, workflow history, comments, personas, page numbers, and generation details.
-- **Help PDF:** complete branded Help & How-to guide with current interface illustrations, all three annotated NERIS workflow screenshots, and report samples.
+- **Complete Help PDF:** **Download complete guide PDF** exports every Help & How-to topic, current interface illustrations, all three annotated NERIS workflow screenshots, and report samples as `resource-request-system-operator-guide.pdf`.
+- **Per-section Help PDF:** open a Help & How-to topic and select its quiet **Download this section PDF** control. The export contains only that topic's title, content, illustration captions, and illustrations. Its predictable filename is `resource-request-system-help-<section-title>.pdf`, where the section title is converted to a bounded lowercase letters/numbers/hyphens slug.
 
-PDFs use the configured agency name, subtitle, colors, and logo, with an EOC fallback mark. They download directly without a print dialog.
+Both Help export modes are branded and paginated. PDFs use the configured agency name, subtitle, colors, and logo, with an EOC fallback mark. They download directly without a print dialog.
 
 ## Settings and Help
 
@@ -74,7 +75,8 @@ Use the cog beside Sign in or Sign out.
 - **Use default logo** clears the custom logo choice.
 - **Save & reload** validates and stores browser-local overrides, then reloads.
 - **Reset to defaults** removes browser-local overrides and restores deployment values.
-- **Download help PDF** creates the branded, paginated operator guide.
+- **Download complete guide PDF** creates the branded, paginated all-topics operator guide as `resource-request-system-operator-guide.pdf`.
+- Open any Help & How-to topic and select **Download this section PDF** to create a branded, paginated PDF containing only that topic and its illustrations. The filename follows `resource-request-system-help-<section-title>.pdf`. Each section has an independent progress message, so exporting one section does not disable another section or the complete-guide control.
 
 Workflow identifiers are deployment-controlled and read-only.
 
