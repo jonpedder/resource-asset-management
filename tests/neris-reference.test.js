@@ -25,7 +25,7 @@ function mapWith(layers) {
   };
 }
 
-test('constructs the full Department layer from the portal item without overriding saved renderer or popup', () => {
+test('constructs the full Department layer from the portal item while overriding only its renderer', () => {
   const layer = createNerisDepartmentLayer(CaptureFeatureLayer, {
     itemId: '0ac459746be44023a1b33ba00bb5f628', departmentLayerId: 0
   });
@@ -36,8 +36,11 @@ test('constructs the full Department layer from the portal item without overridi
   assert.equal(layer.listMode, 'show');
   assert.equal(layer.legendEnabled, true);
   assert.equal(layer.popupEnabled, true);
-  assert.equal(Object.hasOwn(layer.options, 'renderer'), false);
+  assert.equal(layer.renderer.type, 'simple');
+  assert.equal(layer.renderer.symbol.type, 'picture-marker');
+  assert.equal(layer.renderer.visualVariables[0].type, 'size');
   assert.equal(Object.hasOwn(layer.options, 'popupTemplate'), false);
+  assert.equal(Object.hasOwn(layer.options, 'outFields'), false);
   assert.equal(Object.hasOwn(layer.options, 'url'), false);
 });
 
@@ -62,7 +65,7 @@ test('uses deterministic fallback below local operational layers and outside hid
   assert.equal(nerisDepartmentInsertIndex(mapWith([{ title:'Hidden sketch', listMode:'hide', type:'graphics' }])), 0);
 });
 
-test('builds dedicated department Search source for all required fields while layer is initially off', () => {
+test('builds dedicated department Search source with the Department result symbol while layer is initially off', () => {
   const layer = createNerisDepartmentLayer(CaptureFeatureLayer, { itemId:'0ac459746be44023a1b33ba00bb5f628', departmentLayerId:0 });
   const search = createNerisDepartmentSearch(CaptureSearch, { id:'view' }, layer);
   assert.equal(search.includeDefaultSources, false);
@@ -72,6 +75,8 @@ test('builds dedicated department Search source for all required fields while la
   assert.equal(search.sources[0].displayField, 'name');
   assert.deepEqual(search.sources[0].outFields, ['*']);
   assert.equal(search.sources[0].zoomScale, 50000);
+  assert.equal(search.sources[0].resultSymbol.type, 'picture-marker');
+  assert.match(search.sources[0].resultSymbol.url, /neris-fire-department\.svg$/);
   assert.equal(layer.visible, false);
 });
 
@@ -81,5 +86,6 @@ test('registers the distinct Department layer and Search widgets and protects re
   assert.match(appSource, /window\.__esriWidgets=widgets/);
   assert.match(appSource, /if\(state\.nerisDepartmentLayer\?\.visible\)[\s\S]*referenceHit[\s\S]*return;[\s\S]*include:\[resource\]/);
   assert.match(appSource, /title:'NERIS Station Search Results'/);
-  assert.doesNotMatch(appSource, /NERIS Fire Departments[^\n]*(?:renderer|popupTemplate)/);
+  assert.match(appSource, /createNerisDepartmentLayer\(FeatureLayer,cfg\.neris\)/);
+  assert.doesNotMatch(appSource, /NERIS Fire Departments[^\n]*popupTemplate/);
 });

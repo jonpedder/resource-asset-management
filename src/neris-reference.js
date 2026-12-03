@@ -1,3 +1,5 @@
+import { nerisDepartmentRenderer, nerisDepartmentSymbol } from './neris-symbols.js?v=20261110-1';
+
 export const NERIS_DEPARTMENT_TITLE = 'NERIS Fire Departments';
 export const NERIS_DEPARTMENT_SEARCH_FIELDS = Object.freeze(['name', 'neris_id', 'city', 'state', 'zip_code']);
 
@@ -13,7 +15,8 @@ export function createNerisDepartmentLayer(FeatureLayer, config) {
     visible: false,
     listMode: 'show',
     legendEnabled: true,
-    popupEnabled: true
+    popupEnabled: true,
+    renderer: nerisDepartmentRenderer()
   });
 }
 
@@ -54,7 +57,8 @@ export function createNerisDepartmentSearch(Search, view, layer) {
       exactMatch: false,
       suggestionsEnabled: true,
       minSuggestCharacters: 2,
-      zoomScale: 50000
+      zoomScale: 50000,
+      resultSymbol: nerisDepartmentSymbol(28)
     }]
   });
 }
