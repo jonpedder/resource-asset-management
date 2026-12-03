@@ -10,7 +10,7 @@ import { filterNerisApparatusTypes, reconcileNerisApparatusSelection } from './n
 import { NERIS_HOVER_LAYER_TITLE, bindNerisCandidateHover, clearNerisCandidateHover } from './neris-hover.js?v=20261107-1';
 import { addNerisDepartmentLayer, createCombinedMapSearch, createNerisDepartmentLayer, createNerisStationSearchLayer, NERIS_DEPARTMENT_TITLE } from './neris-reference.js?v=20261111-1';
 import { nerisStationRenderer, nerisStationSymbol } from './neris-symbols.js?v=20261112-1';
-import { NERIS_REPORT_MAP_HEIGHT, NERIS_REPORT_MAP_WIDTH, calculateScaleBar, composeNerisReportMap } from './neris-report-map.js?v=20261112-1';
+import { NERIS_REPORT_MAP_HEIGHT, NERIS_REPORT_MAP_WIDTH, calculateScaleBar, composeNerisReportMap } from './neris-report-map.js?v=20261112-2';
 import { buildNerisApparatusReport } from './neris-apparatus-report.js?v=20261109-1';
 import { updateNerisHeaderCounts } from './neris-counts.js?v=20261109-1';
 
