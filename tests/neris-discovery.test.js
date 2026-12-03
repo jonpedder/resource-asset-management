@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_SELECTED_NERIS_RINGS_MILES, NERIS_AVAILABILITY, buildNerisCandidates, discoveryRing, nerisPopupTemplateSpec, nerisRequestAttributes, normalizeApparatusTypes, normalizeRings, rankByDrivingTime, reuseNerisStationRoutes, sameNerisCandidate, sqlIn, uniqueNerisStations } from '../src/neris-discovery.js';
+import { DEFAULT_SELECTED_NERIS_RINGS_MILES, NERIS_AVAILABILITY, buildNerisCandidates, discoveryRing, nerisPopupTemplateSpec, nerisRequestAttributes, nerisSelectionPadding, normalizeApparatusTypes, normalizeRings, rankByDrivingTime, reuseNerisStationRoutes, sameNerisCandidate, sqlIn, uniqueNerisStations } from '../src/neris-discovery.js';
 
 test('normalizes discovery rings and defaults selection to 10 miles only', () => {
   assert.deepEqual(DEFAULT_SELECTED_NERIS_RINGS_MILES, [10]);
@@ -80,6 +80,14 @@ test('identifies the exact NERIS unit rather than treating a station as the sele
   assert.equal(sameNerisCandidate(first, { stationId:'S1', unitId:'U2' }), false);
   assert.equal(sameNerisCandidate(first, { stationId:'S2', unitId:'U1' }), false);
   assert.equal(sameNerisCandidate(null, first), false);
+});
+
+test('uses responsive bounded selection padding that reserves docked-popup space', () => {
+  assert.deepEqual(nerisSelectionPadding(200), { top:24, right:24, bottom:24, left:24 });
+  assert.deepEqual(nerisSelectionPadding(320), { top:26, right:26, bottom:134, left:26 });
+  assert.deepEqual(nerisSelectionPadding(720), { top:58, right:58, bottom:302, left:58 });
+  assert.deepEqual(nerisSelectionPadding(1200), { top:70, right:70, bottom:320, left:70 });
+  assert.deepEqual(nerisSelectionPadding(), nerisSelectionPadding(720));
 });
 
 test('builds the 4.33 NERIS popup contract with Arcade summaries and exact warning', () => {

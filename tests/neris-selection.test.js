@@ -14,7 +14,7 @@ test('NERIS selection owns separate prominent route graphics and a station popup
   assert.match(source,/width:8/);
   assert.match(source,/width:5/);
   assert.match(source,/new context\.PopupTemplate\(nerisPopupTemplateSpec\(\)\)/);
-  assert.match(source,/openPopup\(\{features:\[stationGraphic\],location:candidate\.geometry\}\)/);
+  assert.match(source,/await state\.view\.openPopup\(\{features:\[stationGraphic\],location:candidate\.geometry\}\);[\s\S]*goTo\(targets,\{padding:nerisSelectionPadding\(state\.view\.height\),duration:550\}\)/);
   assert.match(source,/targets:\[routeGeometry,candidate\.geometry,origin\.geometry\]/);
 });
 
