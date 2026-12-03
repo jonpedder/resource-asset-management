@@ -5,8 +5,7 @@
 Sign in, then use **Resources** and **Facilities** in the inventory pane.
 
 - **Resource Report** downloads a mapped PDF with staging-hub, resource-kind, and NIMS typing totals.
-- **Request Queue** opens the read-only request drawer; its badge shows the loaded request count.
-- **Request Approval** opens the workflow-authoritative queue.
+- **Request Approval** opens the workflow-authoritative workspace; its badge shows the current non-closed request count loaded by Operations and refreshes after request loads, submissions, the 30-second poll, and visibility refreshes.
 - Search and filter Resources by status, NIMS category, kind, or type. **Clear filters** removes checked filters.
 - Search Facilities by name, type, or location and filter by Open, Standby, Limited Operations, Full, Evacuating, Closed, Out of Service, or an additional status found in the data.
 - Selecting an item highlights and zooms to it. Selecting a Resource also opens the request form.
