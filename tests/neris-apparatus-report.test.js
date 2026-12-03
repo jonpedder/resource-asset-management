@@ -48,7 +48,7 @@ test('report menu, immediate candidate availability, isolated hidden report laye
   assert.match(app,/title:'NERIS apparatus report graphics',listMode:'hide'/);
   assert.match(app,/for\(const entry of visibility\)entry\.layer\.visible=false/);
   assert.match(app,/map\.basemap='topo-vector'/);
-  assert.match(app,/finally\{\s*map\.remove\(reportLayer\)/);
+  assert.match(app,/finally\{\s*if\(layerAdded\)map\.remove\(reportLayer\)/);
   assert.match(app,/entry\.layer\.visible=entry\.visible/);
   assert.match(app,/map\.basemap=basemap/);
   assert.match(app,/view\.goTo\(viewpoint,\{duration:0\}\)/);

@@ -46,8 +46,8 @@ test('department renderer is scale-aware and station renderer has a clear legend
 test('NERIS station icon is used for discovery, selection, and reports without replacing other symbols', () => {
   assert.match(appSource, /renderer:nerisStationRenderer\(\)/);
   assert.match(appSource, /symbol:nerisStationSymbol\(28\),attributes,popupTemplate/);
-  assert.match(appSource, /symbol:nerisStationSymbol\(24\)/);
-  assert.match(appSource, /text:String\(route\.mapStationNumber\)[\s\S]*yoffset:22/);
+  assert.match(appSource, /symbol:nerisStationSymbol\(48\)/);
+  assert.match(appSource, /text:String\(route\.mapStationNumber\)[\s\S]*yoffset:44/);
   assert.match(appSource, /style:'diamond',color:'#d9364f'/);
   assert.match(appSource, /type:'simple-line',color:'#f2a900'/);
   assert.match(sharedSource, /SHARED_RESOURCE_SYMBOLS/);

@@ -9,7 +9,8 @@ import { browserLocationSupport, requestBrowserPosition } from './browser-locati
 import { filterNerisApparatusTypes, reconcileNerisApparatusSelection } from './neris-filter.js?v=20261106-1';
 import { NERIS_HOVER_LAYER_TITLE, bindNerisCandidateHover, clearNerisCandidateHover } from './neris-hover.js?v=20261107-1';
 import { addNerisDepartmentLayer, createCombinedMapSearch, createNerisDepartmentLayer, createNerisStationSearchLayer, NERIS_DEPARTMENT_TITLE } from './neris-reference.js?v=20261111-1';
-import { nerisStationRenderer, nerisStationSymbol } from './neris-symbols.js?v=20261111-1';
+import { nerisStationRenderer, nerisStationSymbol } from './neris-symbols.js?v=20261112-1';
+import { NERIS_REPORT_MAP_HEIGHT, NERIS_REPORT_MAP_WIDTH, calculateScaleBar, composeNerisReportMap } from './neris-report-map.js?v=20261112-1';
 import { buildNerisApparatusReport } from './neris-apparatus-report.js?v=20261109-1';
 import { updateNerisHeaderCounts } from './neris-counts.js?v=20261109-1';
 
@@ -227,48 +228,60 @@ function facilityReportRows(){return state.facilities.map(feature=>{const a=attr
 function requestQueueRows(){const resources=new Map(state.resources.map(feature=>[text(attrs(feature).GlobalID).toLowerCase().replace(/[{}]/g,''),feature]));return state.requests.filter(request=>!requestIsClosed(request)).map(request=>{const a=attrs(request),resource=resources.get(text(a.ResourceGlobalID).toLowerCase().replace(/[{}]/g,'')),location=resource?resourceLocation(resource):'Location unavailable';return{title:a.RequestTitle,incident:a.IncidentName,requestor:a.Requestor,priority:a.Priority,category:a.RequestedCategory,kind:a.RequestedKind,type:a.RequestedType,quantity:a.QuantityRequested,dateNeeded:a.DateNeeded?new Date(a.DateNeeded).toLocaleString():'Not recorded',status:a.RequestStatus||'Submitted',location,jobId:a.WFMJobId||'Not linked',mapped:Boolean(resource?.geometry),geometry:resource?.geometry};});}
 async function captureReportMap(targets,{heatmap=false,showFacilities=false}={}){if(!state.view)throw new Error('The operations map is unavailable.');const viewpoint=state.view.viewpoint?.clone(),basemap=state.view.map.basemap,renderer=state.resourceLayer?.renderer,resourceVisible=state.resourceLayer?.visible,facilityVisible=state.facilityLayer?.visible;try{state.view.map.basemap='topo-vector';if(state.resourceLayer){state.resourceLayer.visible=!showFacilities;if(heatmap)state.resourceLayer.renderer={type:'heatmap',colorStops:[{ratio:0,color:[255,255,0,0]},{ratio:.25,color:'#ffff00'},{ratio:.5,color:'#ffb000'},{ratio:.75,color:'#ff5a00'},{ratio:1,color:'#ff0000'}],minPixelIntensity:0,maxPixelIntensity:50,radius:24};}if(state.facilityLayer)state.facilityLayer.visible=showFacilities;if(targets.length)await state.view.goTo(targets,{padding:55,duration:0});state.view.requestUpdate();await new Promise(resolve=>{const started=Date.now();const poll=()=>!state.view.updating||Date.now()-started>10000?resolve():setTimeout(poll,100);poll();});const shot=await state.view.takeScreenshot({width:1200,height:490,format:'jpg',quality:.9});const response=await fetch(shot.dataUrl);return{bytes:new Uint8Array(await response.arrayBuffer()),width:shot.data.width,height:shot.data.height};}finally{state.view.map.basemap=basemap;if(state.resourceLayer){state.resourceLayer.renderer=renderer;state.resourceLayer.visible=resourceVisible;}if(state.facilityLayer)state.facilityLayer.visible=facilityVisible;if(viewpoint)await state.view.goTo(viewpoint,{duration:0}).catch(()=>{});state.view.requestUpdate();}}
 async function captureNerisReportMap(report){
-  if(!state.view||!state.neris?.GraphicsLayer||!state.neris?.Graphic)throw new Error('The NERIS report map is unavailable.');
-  const {GraphicsLayer,Graphic}=state.neris,view=state.view,map=view.map;
+  if(!state.view||!state.neris?.GraphicsLayer||!state.neris?.Graphic||!state.neris?.Point||!state.neris?.geometryEngine)throw new Error('The NERIS report map is unavailable.');
+  const {GraphicsLayer,Graphic,Point,geometryEngine}=state.neris,view=state.view,map=view.map;
+  const incidentGeometry=report.incidentGeometry?new Point(report.incidentGeometry):null;
   const viewpoint=view.viewpoint?.clone?.()||view.viewpoint;
   const basemap=map.basemap;
   const visibility=map.allLayers.toArray().map(layer=>({layer,visible:layer.visible}));
+  const popup={visible:Boolean(view.popup?.visible),features:view.popup?.features?.toArray?.()||view.popup?.features||[],location:view.popup?.location,selectedFeature:view.popup?.selectedFeature};
   const reportLayer=new GraphicsLayer({title:'NERIS apparatus report graphics',listMode:'hide',elevationInfo:{mode:'on-the-ground'}});
+  let layerAdded=false;
   try{
-    map.add(reportLayer);
+    map.add(reportLayer);layerAdded=true;
     for(const entry of visibility)entry.layer.visible=false;
     reportLayer.visible=true;
     map.basemap='topo-vector';
     const targets=[];
+    for(const [index,miles] of (report.selectedRingsMiles||[]).entries()){
+      const polygon=geometryEngine.geodesicBuffer(incidentGeometry,Number(miles),'miles');
+      if(!polygon)continue;
+      reportLayer.add(new Graphic({geometry:polygon,symbol:{type:'simple-fill',color:[242,169,0,.07],outline:{color:[242,169,0,.98],width:4,style:index%2?'short-dot':'short-dash'}},attributes:{Ring:String(miles)+' mi search ring'}}));
+      const extent=polygon.extent;
+      if(extent)reportLayer.add(new Graphic({geometry:{type:'point',x:extent.center.x,y:extent.ymax,spatialReference:extent.spatialReference},symbol:{type:'text',text:String(miles)+' mi search ring',color:'#ffffff',font:{family:'Avenir Next',size:20,weight:'bold'},haloColor:'#071824',haloSize:4,yoffset:-14}}));
+      targets.push(polygon);
+    }
     for(const route of report.routes){
       if(route.routeGeometry){
         reportLayer.addMany([
-          new Graphic({geometry:route.routeGeometry,symbol:{type:'simple-line',color:[7,24,36,.98],width:8,cap:'round',join:'round'}}),
-          new Graphic({geometry:route.routeGeometry,symbol:{type:'simple-line',color:'#f2a900',width:4.5,cap:'round',join:'round'}})
+          new Graphic({geometry:route.routeGeometry,symbol:{type:'simple-line',color:[7,24,36,.98],width:16,cap:'round',join:'round'}}),
+          new Graphic({geometry:route.routeGeometry,symbol:{type:'simple-line',color:'#f2a900',width:9,cap:'round',join:'round'}})
         ]);
         targets.push(route.routeGeometry);
       }
       if(route.stationGeometry){
-        reportLayer.add(new Graphic({geometry:route.stationGeometry,symbol:nerisStationSymbol(24)}));
-        reportLayer.add(new Graphic({geometry:route.stationGeometry,symbol:{type:'text',text:String(route.mapStationNumber),color:'#071824',font:{family:'Avenir Next',size:10,weight:'bold'},haloColor:'#ffffff',haloSize:2,yoffset:22}}));
+        reportLayer.add(new Graphic({geometry:route.stationGeometry,symbol:nerisStationSymbol(48)}));
+        reportLayer.add(new Graphic({geometry:route.stationGeometry,symbol:{type:'text',text:String(route.mapStationNumber),color:'#071824',font:{family:'Avenir Next',size:20,weight:'bold'},haloColor:'#ffffff',haloSize:4,yoffset:44}}));
         targets.push(route.stationGeometry);
       }
-      if(route.labelPoint)reportLayer.add(new Graphic({geometry:route.labelPoint,symbol:{type:'text',text:route.distanceLabel,color:'#071824',font:{family:'Avenir Next',size:10,weight:'bold'},haloColor:'#ffffff',haloSize:2,yoffset:12}}));
+      if(route.labelPoint)reportLayer.add(new Graphic({geometry:route.labelPoint,symbol:{type:'text',text:route.distanceLabel,color:'#071824',font:{family:'Avenir Next',size:20,weight:'bold'},haloColor:'#ffffff',haloSize:4,yoffset:24}}));
     }
-    if(report.incidentGeometry){
-      reportLayer.add(new Graphic({geometry:report.incidentGeometry,symbol:{type:'simple-marker',style:'diamond',color:'#d9364f',size:15,outline:{color:'#ffffff',width:2}}}));
-      targets.push(report.incidentGeometry);
+    if(incidentGeometry){
+      reportLayer.add(new Graphic({geometry:incidentGeometry,symbol:{type:'simple-marker',style:'diamond',color:'#d9364f',size:30,outline:{color:'#ffffff',width:4}}}));
+      targets.push(incidentGeometry);
     }
-    if(targets.length)await view.goTo(targets,{padding:65,duration:0});
+    if(targets.length)await view.goTo(targets,{padding:130,duration:0});
     view.requestUpdate();
     await new Promise(resolve=>{const started=Date.now();const poll=()=>!view.updating||Date.now()-started>10000?resolve():setTimeout(poll,100);poll();});
-    const shot=await view.takeScreenshot({width:1200,height:490,format:'jpg',quality:.92});
-    const response=await fetch(shot.dataUrl);
-    return{bytes:new Uint8Array(await response.arrayBuffer()),width:shot.data.width,height:shot.data.height};
+    const scale=calculateScaleBar(view,geometryEngine,NERIS_REPORT_MAP_WIDTH);
+    const shot=await view.takeScreenshot({width:NERIS_REPORT_MAP_WIDTH,height:NERIS_REPORT_MAP_HEIGHT,format:'png'});
+    return await composeNerisReportMap({pngDataUrl:shot.dataUrl,scale});
   }finally{
-    map.remove(reportLayer);
+    if(layerAdded)map.remove(reportLayer);
     for(const entry of visibility)entry.layer.visible=entry.visible;
     map.basemap=basemap;
     if(viewpoint)await view.goTo(viewpoint,{duration:0}).catch(()=>{});
+    try{if(popup.visible){await view.openPopup({features:popup.features,location:popup.location});if(popup.selectedFeature&&view.popup)view.popup.selectedFeature=popup.selectedFeature;}else closeNerisPopup();}catch(error){console.warn('NERIS report popup restoration failed',error);}
     view.requestUpdate();
   }
 }
