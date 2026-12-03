@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { NERIS_AVAILABILITY, buildNerisCandidates, discoveryRing, nerisRequestAttributes, normalizeRings, rankByDrivingTime, reuseNerisStationRoutes, sqlIn, uniqueNerisStations } from '../src/neris-discovery.js';
+import { DEFAULT_SELECTED_NERIS_RINGS_MILES, NERIS_AVAILABILITY, buildNerisCandidates, discoveryRing, nerisRequestAttributes, normalizeApparatusTypes, normalizeRings, rankByDrivingTime, reuseNerisStationRoutes, sqlIn, uniqueNerisStations } from '../src/neris-discovery.js';
 
-test('normalizes discovery rings and assigns the smallest containing ring', () => {
+test('normalizes discovery rings and defaults selection to 10 miles only', () => {
+  assert.deepEqual(DEFAULT_SELECTED_NERIS_RINGS_MILES, [10]);
   assert.deepEqual(normalizeRings([200, 25, 10, 25, -1]), [10, 25, 200]);
   assert.equal(discoveryRing(24.9, [10, 25, 50]), 25);
   assert.equal(discoveryRing(51, [10, 25, 50]), null);
@@ -25,6 +26,20 @@ test('creates one candidate per matching unit and preserves the exact availabili
   assert.ok(rows.every(row=>row.stationId==='S1'));
   assert.ok(rows.every(row=>row.availability==='Availability unverified — contact the owning agency.'));
   assert.equal(NERIS_AVAILABILITY, 'Availability unverified — contact the owning agency.');
+});
+
+test('matches any selected apparatus type and retains each unit actual type', () => {
+  const stations = [{ attributes:{neris_id:'S1',station_name:'One'}, geometry:{x:-118,y:34} }];
+  const units = [
+    { attributes:{neris_id:'U1',station_neris_id:'S1',type:'Engine'} },
+    { attributes:{neris_id:'U2',station_neris_id:'S1',type:'Truck'} },
+    { attributes:{neris_id:'U3',station_neris_id:'S1',type:'Rescue'} }
+  ];
+  assert.deepEqual(normalizeApparatusTypes(['Engine', 'Truck', 'Engine', '']), ['Engine', 'Truck']);
+  const rows = buildNerisCandidates({stations,units,origin:{x:-118.01,y:34.01},apparatusTypes:['Engine','Truck'],rings:[10]});
+  assert.deepEqual(rows.map(row=>row.unitId), ['U1','U2']);
+  assert.deepEqual(rows.map(row=>row.apparatusType), ['Engine','Truck']);
+  assert.equal(nerisRequestAttributes(rows[1], {}).NERISUnitType, 'Truck');
 });
 
 test('solves each unique station once and reuses its route for every unit candidate', () => {
@@ -53,7 +68,8 @@ test('ranks unit candidates by route time and persists the selected unit fields'
   assert.equal(attributes.IncidentLongitude, -117);
 });
 
-test('escapes station ids used in batched unit queries', () => {
+test('escapes values used in batched station and multi-type unit queries', () => {
+  assert.equal(sqlIn('type', ['Engine', "Chief's Vehicle"]), "type IN ('Engine','Chief''s Vehicle')");
   assert.equal(sqlIn('station_neris_id', ["A'1", 'B']), "station_neris_id IN ('A''1','B')");
   assert.equal(sqlIn('station_neris_id', []), '1=0');
 });

@@ -70,8 +70,9 @@
           <label for="nerisOrigin">Incident address or ZIP</label>
           <input id="nerisOrigin" type="search" placeholder="Address or ZIP" autocomplete="postal-code">
           <div class="neris-actions"><button class="btn btn-quiet" id="nerisLocate" type="button">Locate address</button><button class="btn btn-quiet" id="nerisMyLocation" type="button">My Location</button></div>
-          <label for="nerisApparatusType">Apparatus type</label>
-          <select id="nerisApparatusType"><option value="">Choose an apparatus type</option></select>
+          <label for="nerisApparatusType">Apparatus types</label>
+          <select id="nerisApparatusType" multiple size="6" required aria-describedby="nerisApparatusTypeHelp"></select>
+          <span class="field-help" id="nerisApparatusTypeHelp">Select one or more types. Use Ctrl/Cmd to choose individual types or Shift to choose a range.</span>
           <fieldset class="neris-rings"><legend>Discovery rings (miles)</legend><div id="nerisRingChoices" class="check-grid"></div></fieldset>
           <button class="btn btn-primary" id="nerisDiscover" type="button">Discover apparatus</button>
           <p class="field-help" id="nerisStatus">Set the incident origin, choose an apparatus type, and search NERIS public data.</p>
@@ -128,6 +129,6 @@
   </aside>
 
   <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
-  <script type="module" src="./src/app.js?v=20261106-3"></script>
+  <script type="module" src="./src/app.js?v=20261106-4"></script>
 </body>
 </html>

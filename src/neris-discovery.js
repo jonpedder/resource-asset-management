@@ -1,4 +1,5 @@
 export const DEFAULT_NERIS_RINGS_MILES = Object.freeze([10, 25, 50, 100, 200]);
+export const DEFAULT_SELECTED_NERIS_RINGS_MILES = Object.freeze([10]);
 export const NERIS_AVAILABILITY = 'Availability unverified — contact the owning agency.';
 
 const value = input => input == null ? '' : String(input).trim();
@@ -39,12 +40,18 @@ export function stationAddress(attributes = {}) {
   return [attributes.address_line_1, attributes.city, attributes.state, attributes.zip_code].map(value).filter(Boolean).join(', ');
 }
 
-export function buildNerisCandidates({ stations = [], units = [], origin, apparatusType, rings = DEFAULT_NERIS_RINGS_MILES } = {}) {
-  const requestedType = value(apparatusType).toLowerCase();
+export function normalizeApparatusTypes(input = []) {
+  const values = Array.isArray(input) ? input : [input];
+  return [...new Set(values.map(value).filter(Boolean))];
+}
+
+export function buildNerisCandidates({ stations = [], units = [], origin, apparatusTypes = [], apparatusType, rings = DEFAULT_NERIS_RINGS_MILES } = {}) {
+  const selectedTypes = normalizeApparatusTypes(apparatusTypes);
+  const requestedTypes = new Set((selectedTypes.length ? selectedTypes : normalizeApparatusTypes(apparatusType)).map(type => type.toLowerCase()));
   const unitsByStation = new Map();
   for (const feature of units) {
     const attributes = feature.attributes || feature;
-    if (requestedType && value(attributes.type).toLowerCase() !== requestedType) continue;
+    if (requestedTypes.size && !requestedTypes.has(value(attributes.type).toLowerCase())) continue;
     const stationId = value(attributes.station_neris_id);
     if (!stationId) continue;
     const rows = unitsByStation.get(stationId) || [];
@@ -70,7 +77,7 @@ export function buildNerisCandidates({ stations = [], units = [], origin, appara
         stationName,
         stationAddress: address,
         departmentName: value(unit.department_name),
-        apparatusType: value(unit.type) || value(apparatusType),
+        apparatusType: value(unit.type),
         unit,
         unitId: value(unit.neris_id),
         cadDesignation: unitLabel(unit),

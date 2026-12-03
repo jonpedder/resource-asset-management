@@ -86,9 +86,10 @@ Persona filters are convenience views, not authorization. ArcGIS group membershi
 ## Discover public apparatus with NERIS
 
 1. Open the **NERIS** inventory tab.
-2. Enter an incident address/ZIP and select **Locate address**, or allow browser location and select **My Location**.
-3. Choose an apparatus type and leave the default 10, 25, 50, 100, and 200-mile rings selected unless the incident requires a narrower search.
-4. Select **Discover apparatus**. The app joins matching units to unique stations, limits routing to the configured candidate cap, and ranks successful routes by driving time.
-5. Select a candidate to draw its route, station, and incident markers and open the existing ICS 213RR form.
+2. Enter an incident address/ZIP and select **Locate address**, or select **My Location** and allow location when the browser prompts. The app never bypasses browser permission. If access is blocked, allow location for this site in browser site settings and retry, or use an address/ZIP. If My Location is disabled, open the app over HTTPS in a browser that supports geolocation, or use an address/ZIP.
+3. Select one or more apparatus types in the native multi-select. Use **Ctrl** (Windows/Linux) or **Cmd** (macOS) to select individual values, or **Shift** to select a range. At least one type is required.
+4. The 10-mile discovery ring is selected by default. Select 25, 50, 100, or 200 miles only when the incident requires a broader search.
+5. Select **Discover apparatus**. The app joins units matching any selected type to unique stations, limits routing to the configured candidate cap, and ranks successful routes by driving time. Each candidate and saved request keeps that unit's actual apparatus type.
+6. Select a candidate to draw its route, station, and incident markers and open the existing ICS 213RR form.
 
 NERIS is discovery data, not an availability system. Every candidate and saved request states: **Availability unverified — contact the owning agency.** Operators must contact the owning agency before treating apparatus as committed. NERIS requests move through the same approval workflow, but deployment/return records never change the local Resources inventory.
