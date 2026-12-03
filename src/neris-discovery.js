@@ -1,8 +1,27 @@
 export const DEFAULT_NERIS_RINGS_MILES = Object.freeze([10, 25, 50, 100, 200]);
 export const DEFAULT_SELECTED_NERIS_RINGS_MILES = Object.freeze([10]);
 export const NERIS_AVAILABILITY = 'Availability unverified — contact the owning agency.';
+export const NERIS_CREATE_EMAIL_ACTION_ID = 'neris-create-email';
 
+const EMAIL_VALUE_LIMIT = 240;
+const EMAIL_LIST_LIMIT = 20;
 const value = input => input == null ? '' : String(input).trim();
+const emailValue = (input, fallback = 'Not provided') => {
+  const normalized = value(input).replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!normalized) return fallback;
+  return normalized.length > EMAIL_VALUE_LIMIT ? `${normalized.slice(0, EMAIL_VALUE_LIMIT - 1).trimEnd()}…` : normalized;
+};
+const emailNumber = (input, places = 0) => {
+  const numeric = number(input);
+  return Number.isFinite(numeric) ? numeric.toFixed(places) : 'Not available';
+};
+const emailList = (input, suffix = '') => {
+  const items = [...new Set([...(input instanceof Set ? input : Array.isArray(input) ? input : input == null ? [] : [input])].map(item => emailValue(item, '')).filter(Boolean))];
+  if (!items.length) return 'Not provided';
+  const shown = items.slice(0, EMAIL_LIST_LIMIT).map(item => `${item}${suffix}`);
+  if (items.length > EMAIL_LIST_LIMIT) shown.push(`… plus ${items.length - EMAIL_LIST_LIMIT} more`);
+  return emailValue(shown.join(', '));
+};
 const number = input => input === '' || input == null ? NaN : Number(input);
 
 export function normalizeRings(input = DEFAULT_NERIS_RINGS_MILES) {
@@ -138,10 +157,55 @@ export function nerisSelectionPadding(viewHeight) {
   return { top: edge, right: edge, bottom, left: edge };
 }
 
+export function buildNerisEmailSubject(candidate = {}) {
+  const designation = emailValue(candidate.cadDesignation || candidate.unitDesignation || (candidate.unit && Object.keys(candidate.unit).length ? unitLabel(candidate.unit) : ''), 'Selected apparatus');
+  const apparatusType = emailValue(candidate.apparatusType || candidate.unit?.type, 'Type not listed');
+  const selected = designation.toLowerCase() === apparatusType.toLowerCase() ? designation : `${designation} — ${apparatusType}`;
+  return emailValue(`NERIS apparatus request: ${selected}`, 'NERIS apparatus request');
+}
+
+export function buildNerisEmailBody({ candidate = {}, origin, incidentOrigin, searchOrigin, apparatusTypes = [], requestedApparatusTypes, rings = [], discoveryRings, candidateCount, rankedResultCount, rank, selectedRank, pageUrl, currentPageUrl } = {}) {
+  const stationId = candidate.stationId || candidate.stationNerisId;
+  const unitId = candidate.unitId || candidate.unit?.neris_id;
+  const designation = candidate.cadDesignation || candidate.unitDesignation || (candidate.unit && Object.keys(candidate.unit).length ? unitLabel(candidate.unit) : '');
+  const apparatusType = candidate.apparatusType || candidate.unit?.type;
+  const lines = [
+    'NERIS selected apparatus request',
+    '',
+    `Incident/search origin: ${emailValue(origin?.address || origin || incidentOrigin || searchOrigin)}`,
+    `Requested apparatus types: ${emailList(requestedApparatusTypes ?? apparatusTypes)}`,
+    `Discovery rings: ${emailList(discoveryRings ?? rings, ' miles')}`,
+    `Ranked result count: ${emailNumber(rankedResultCount ?? candidateCount)}`,
+    `Selected rank: ${emailNumber(selectedRank ?? rank)}`,
+    '',
+    `Selected unit designation: ${emailValue(designation)}`,
+    `Unit ID: ${emailValue(unitId)}`,
+    `Apparatus type: ${emailValue(apparatusType)}`,
+    `Station name: ${emailValue(candidate.stationName)}`,
+    `Station address: ${emailValue(candidate.stationAddress)}`,
+    `Station NERIS ID: ${emailValue(stationId)}`,
+    `Owning department name: ${emailValue(candidate.departmentName)}`,
+    `Owning department ID: ${emailValue(candidate.departmentId)}`,
+    `Route miles: ${emailNumber(candidate.driveDistanceMiles, 1)}`,
+    `Route minutes: ${emailNumber(candidate.driveTimeMinutes, 0)}`,
+    `Discovery ring: ${emailNumber(candidate.ringMiles, 0)}${Number.isFinite(number(candidate.ringMiles)) ? ' miles' : ''}`,
+    `Availability: ${NERIS_AVAILABILITY}`,
+    `Search page: ${emailValue(currentPageUrl || pageUrl)}`
+  ];
+  return lines.join('\r\n');
+}
+
+export function buildNerisMailtoUrl(input = {}, bodyInput) {
+  const subject = typeof input === 'string' ? emailValue(input, 'NERIS apparatus request') : emailValue(input.subject || buildNerisEmailSubject(input.candidate || input), 'NERIS apparatus request');
+  const body = typeof bodyInput === 'string' ? bodyInput : typeof input.body === 'string' ? input.body : buildNerisEmailBody(input);
+  return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(String(body).replace(/\r?\n/g, '\r\n'))}`;
+}
+
 export function nerisPopupTemplateSpec(contactContent) {
   const popupTemplate = {
     title: 'NERIS apparatus: {UnitDesignation}',
     outFields: ['*'],
+    actions: [{ id: NERIS_CREATE_EMAIL_ACTION_ID, title: 'Create email', className: 'esri-icon-envelope' }],
     expressionInfos: [
       {
         name: 'route-summary',

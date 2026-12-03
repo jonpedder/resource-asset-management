@@ -119,6 +119,7 @@ Additional reference behavior:
 5. Select **Discover apparatus**. Discovery uses the complete preserved type selection, including selected types hidden by the current search. The app joins units matching any selected type to unique stations, limits routing to the configured candidate cap, and ranks successful routes by driving time. Each candidate and saved request keeps that unit's actual apparatus type. Every authoritative NERIS Unit layer apparatus enum has a matching navy/gold/red badge with a family pictogram and unique type code; the badge appears to the left of each ranked result title while the full type remains in card metadata. Discovery displays the rings and station results but does not preselect a unit.
 6. After results render, **Reports > NERIS Apparatus Report** becomes available. Select **PDF** to export exactly the current ranking and incident/search context. Station routes appear once even when several apparatus units share a station; every ranked unit still appears in report detail. The map fits every selected ring, route, station, and incident; rings remain below routes and stations. Use the embedded legend and dynamic miles scale to interpret the high-resolution map.
 7. Select a candidate to draw its already-solved route above the rings, zoom to only the route/station/incident, open the station-anchored apparatus popup, and open the existing ICS 213RR form. Selecting another card replaces the route and popup. Select the active card again to clear the route and endpoints, close the popup, retain the search results, and return to the exact map view from before selection. Switching inventory tabs or clearing the request also clears this selection safely.
+8. In the selected-apparatus popup only, choose **Create email** to open a plain-text draft in the operating system's default mail application. The subject names the selected unit designation/type. The body includes the incident/search origin, every requested apparatus type and discovery ring, ranked result count and selected rank, selected unit designation/ID/type, station name/address/NERIS ID, owning department name/ID, route miles/minutes, discovery ring, exact availability warning, and current page. The recipient is intentionally blank; identify and verify the owning agency recipient before sending. If no default mail app is configured, the browser or operating system may prompt for an app or may do nothing; create a message manually and copy the popup details instead.
 
 NERIS is discovery data, not an availability system. Every candidate and saved request states: **Availability unverified — contact the owning agency.** Operators must contact the owning agency before treating apparatus as committed.
 
@@ -165,6 +166,10 @@ For Locate address, add city, state, or ZIP and select the intended suggestion. 
 ### Selected route or popup appears stale
 
 Select the active card again to clear it, then reselect the desired unit. Switching inventory tabs or clearing the request also resets selection. Run Discover again after changing the incident, apparatus types, or rings.
+
+### Create email does not open a draft
+
+Confirm a ranked NERIS apparatus is still selected and choose **Create email** from that selected-apparatus popup. Configure a default email application or operating-system `mailto` handler, then retry. The app never invents or exposes a recipient; if the handler remains unavailable, create a message manually, add a verified recipient, and copy the selected popup details.
 
 ### NERIS Apparatus Report is disabled or fails
 

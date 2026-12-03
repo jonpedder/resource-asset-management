@@ -101,5 +101,5 @@ test('Help, operator guide, and workflow illustration explain and show apparatus
   assert.match(svg,/left-side apparatus-type badges/);
   assert.equal((svg.match(/class="apparatus-badge"/g)||[]).length,3);
   for(const code of ['ENG','LT','TEN'])assert.match(svg,new RegExp(`>${code}<`));
-  assert.match(html,/neris-discovery-workflow\.svg\?v=20261115-1/);
+  assert.match(html,/neris-discovery-workflow\.svg\?v=20261116-1/);
 });

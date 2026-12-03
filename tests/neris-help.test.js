@@ -33,8 +33,9 @@ test('three accessible versioned NERIS illustrations are embedded and included b
     assert.match(svg,/<title id="title">[^<]+<\/title>/);
     assert.match(svg,/<desc id="desc">[^<]+<\/desc>/);
     assert.doesNotMatch(svg,/<image\b|href="(?:https?:|data:)/);
-    assert.match(html,new RegExp(`assets/help/${name}\\.svg\\?v=20261115-1" alt="[^"]+"`));
-    assert.match(settings,new RegExp(`'${name}':'\\./assets/help/${name}\\.svg\\?v=20261115-1'`));
+    const version=name==='neris-discovery-workflow'?'20261116-1':'20261115-1';
+    assert.match(html,new RegExp(`assets/help/${name}\\.svg\\?v=${version}" alt="[^"]+"`));
+    assert.match(settings,new RegExp(`'${name}':'\\./assets/help/${name}\\.svg\\?v=${version}'`));
   }
   assert.match(html,/neris-search-contact\.svg[^>]+><figcaption><strong>NERIS reference search and contact lookup:/);
   assert.match(html,/neris-discovery-workflow\.svg[^>]+><figcaption><strong>NERIS apparatus discovery:/);
@@ -43,6 +44,6 @@ test('three accessible versioned NERIS illustrations are embedded and included b
   assert.match(settings,/for\(const\[key,url\]of Object\.entries\(imageUrls\)\)images\[key\]=await loadPdfLogo\(url\)/);
   assert.match(html,/all three annotated NERIS workflow screenshots/);
   assert.match(html,/styles\/app\.css\?v=20261115-1/);
-  assert.match(html,/src\/settings\.js\?v=20261115-1/);
+  assert.match(html,/src\/settings\.js\?v=20261116-1/);
   assert.match(settings,/help-pdf\.js\?v=20261115-1/);
 });
