@@ -91,6 +91,7 @@ Persona filters are convenience views, not authorization. ArcGIS group membershi
 - Search Departments by department name, NERIS ID, city, state, or ZIP. Search Stations by station name, NERIS ID, street address, city, state, or ZIP. Both searches work even while reference/discovery layers are off.
 - Choose a result to navigate to it and open its useful department or station popup. Department results use the department shield/flame icon; station results use the station building/garage icon.
 - When the layer is on, clicking a department uses the authoritative saved layer popup and does not select or open a request for a local Resource beneath it. The separate **NERIS Station Search Results** discovery layer remains dedicated to apparatus discovery.
+- Every NERIS department, station, discovery-result, and selected-unit popup reads contact details live from the authoritative NERIS Department record. An **Open official department website** link appears only when NERIS publishes a valid HTTP/HTTPS URL. Phone and email links appear only when the source record publishes safely valid values; the current NERIS schema does not publish those fields. These contact details do not verify operational availability.
 - The reference layer is listed immediately above **USA Storm Reports** when that group is present. Use **Legend** after turning the layer on to read its item-managed symbols.
 
 ## Discover public apparatus with NERIS

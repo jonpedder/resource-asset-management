@@ -1,4 +1,5 @@
-import { nerisDepartmentRenderer, nerisDepartmentSymbol, nerisStationSymbol } from './neris-symbols.js?v=20261111-1';
+import { appendNerisContactContent } from './neris-contact.js?v=20261113-1';
+import { nerisDepartmentRenderer, nerisDepartmentSymbol, nerisStationSymbol } from './neris-symbols.js?v=20261113-1';
 
 export const NERIS_DEPARTMENT_TITLE = 'NERIS Fire Departments';
 export const NERIS_STATION_TITLE = 'NERIS Fire Stations';
@@ -43,17 +44,47 @@ export function addNerisDepartmentLayer(map, layer) {
   return index;
 }
 
-export function createNerisStationSearchLayer(FeatureLayer, config) {
+function stationPopupTemplate(contactContent) {
+  const popupTemplate = {
+    title: 'NERIS Fire Station: {station_name}',
+    content: [{
+      type: 'fields',
+      fieldInfos: [
+        { fieldName: 'neris_id', label: 'NERIS station ID' },
+        { fieldName: 'address_line_1', label: 'Address' },
+        { fieldName: 'city', label: 'City' },
+        { fieldName: 'state', label: 'State' },
+        { fieldName: 'zip_code', label: 'ZIP code' }
+      ]
+    }]
+  };
+  return appendNerisContactContent(popupTemplate, contactContent);
+}
+
+export function createNerisStationSearchLayer(FeatureLayer, config, contactContent) {
   const root = config.serviceUrl.replace(/\/$/, '');
   return new FeatureLayer({
     url: `${root}/${config.stationLayerId ?? 1}`,
     title: NERIS_STATION_TITLE,
     outFields: ['*'],
-    popupEnabled: true
+    popupEnabled: true,
+    popupTemplate: stationPopupTemplate(contactContent)
   });
 }
 
-export function createCombinedMapSearch(Search, view, departmentLayer, stationLayer) {
+export function createCombinedMapSearch(Search, view, departmentLayer, stationLayer, { departmentContactContent, stationContactContent } = {}) {
+  const departmentPopup = appendNerisContactContent({
+    title: 'NERIS Fire Department: {name}',
+    content: [{
+      type: 'fields',
+      fieldInfos: [
+        { fieldName: 'neris_id', label: 'NERIS department ID' },
+        { fieldName: 'city', label: 'City' },
+        { fieldName: 'state', label: 'State' },
+        { fieldName: 'zip_code', label: 'ZIP code' }
+      ]
+    }]
+  }, departmentContactContent);
   const search = new Search({
     view,
     includeDefaultSources: true,
@@ -73,18 +104,7 @@ export function createCombinedMapSearch(Search, view, departmentLayer, stationLa
       minSuggestCharacters: 2,
       zoomScale: 50000,
       resultSymbol: nerisDepartmentSymbol(28),
-      popupTemplate: {
-        title: 'NERIS Fire Department: {name}',
-        content: [{
-          type: 'fields',
-          fieldInfos: [
-            { fieldName: 'neris_id', label: 'NERIS department ID' },
-            { fieldName: 'city', label: 'City' },
-            { fieldName: 'state', label: 'State' },
-            { fieldName: 'zip_code', label: 'ZIP code' }
-          ]
-        }]
-      }
+      popupTemplate: departmentPopup
     }, {
       layer: stationLayer,
       name: NERIS_STATION_TITLE,
@@ -97,19 +117,7 @@ export function createCombinedMapSearch(Search, view, departmentLayer, stationLa
       minSuggestCharacters: 2,
       zoomScale: 24000,
       resultSymbol: nerisStationSymbol(28),
-      popupTemplate: {
-        title: 'NERIS Fire Station: {station_name}',
-        content: [{
-          type: 'fields',
-          fieldInfos: [
-            { fieldName: 'neris_id', label: 'NERIS station ID' },
-            { fieldName: 'address_line_1', label: 'Address' },
-            { fieldName: 'city', label: 'City' },
-            { fieldName: 'state', label: 'State' },
-            { fieldName: 'zip_code', label: 'ZIP code' }
-          ]
-        }]
-      }
+      popupTemplate: stationPopupTemplate(stationContactContent)
     });
   search.activeSourceIndex = 0;
   return search;

@@ -76,7 +76,8 @@ export function buildNerisCandidates({ stations = [], units = [], origin, appara
         stationId,
         stationName,
         stationAddress: address,
-        departmentName: value(unit.department_name),
+        departmentId: value(attributes.department_neris_id) || value(unit.department_neris_id),
+        departmentName: value(unit.department_name) || value(attributes.department_name),
         apparatusType: value(unit.type),
         unit,
         unitId: value(unit.neris_id),
@@ -137,8 +138,8 @@ export function nerisSelectionPadding(viewHeight) {
   return { top: edge, right: edge, bottom, left: edge };
 }
 
-export function nerisPopupTemplateSpec() {
-  return {
+export function nerisPopupTemplateSpec(contactContent) {
+  const popupTemplate = {
     title: 'NERIS apparatus: {UnitDesignation}',
     outFields: ['*'],
     expressionInfos: [
@@ -172,6 +173,8 @@ export function nerisPopupTemplateSpec() {
       ]
     }]
   };
+  if (typeof contactContent === 'function') popupTemplate.content.push(contactContent);
+  return popupTemplate;
 }
 
 export function isNerisRequest(requestOrAttributes) {

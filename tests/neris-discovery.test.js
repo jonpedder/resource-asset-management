@@ -11,7 +11,7 @@ test('normalizes discovery rings and defaults selection to 10 miles only', () =>
 
 test('creates one candidate per matching unit and preserves the exact availability warning', () => {
   const stations = [
-    { attributes:{neris_id:'S1',station_name:'One',address_line_1:'1 Main',city:'Town',state:'CA',zip_code:'90000'}, geometry:{x:-118,y:34} },
+    { attributes:{neris_id:'S1',station_name:'One',address_line_1:'1 Main',city:'Town',state:'CA',zip_code:'90000',department_neris_id:'D1'}, geometry:{x:-118,y:34} },
     { attributes:{neris_id:'S1',station_name:'Duplicate'}, geometry:{x:-118,y:34} },
     { attributes:{neris_id:'S2',station_name:'Two'}, geometry:{x:-120,y:36} }
   ];
@@ -24,6 +24,7 @@ test('creates one candidate per matching unit and preserves the exact availabili
   assert.equal(rows.length, 2);
   assert.deepEqual(rows.map(row=>row.unitId), ['U1','U2']);
   assert.ok(rows.every(row=>row.stationId==='S1'));
+  assert.ok(rows.every(row=>row.departmentId==='D1'));
   assert.ok(rows.every(row=>row.availability==='Availability unverified — contact the owning agency.'));
   assert.equal(NERIS_AVAILABILITY, 'Availability unverified — contact the owning agency.');
 });
