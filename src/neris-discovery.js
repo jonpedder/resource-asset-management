@@ -133,7 +133,7 @@ export function nerisSelectionPadding(viewHeight) {
   const numericHeight = Number(viewHeight);
   const height = Number.isFinite(numericHeight) && numericHeight > 0 ? numericHeight : 720;
   const edge = Math.max(24, Math.min(70, Math.round(height * 0.08)));
-  const bottom = Math.max(edge, Math.min(320, Math.round(height * 0.42), Math.max(edge, height - 180)));
+  const bottom = Math.max(edge, Math.min(470, Math.round(height * 0.58), Math.max(edge, height - 180)));
   return { top: edge, right: edge, bottom, left: edge };
 }
 

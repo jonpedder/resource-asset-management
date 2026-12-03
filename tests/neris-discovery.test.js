@@ -84,9 +84,9 @@ test('identifies the exact NERIS unit rather than treating a station as the sele
 
 test('uses responsive bounded selection padding that reserves docked-popup space', () => {
   assert.deepEqual(nerisSelectionPadding(200), { top:24, right:24, bottom:24, left:24 });
-  assert.deepEqual(nerisSelectionPadding(320), { top:26, right:26, bottom:134, left:26 });
-  assert.deepEqual(nerisSelectionPadding(720), { top:58, right:58, bottom:302, left:58 });
-  assert.deepEqual(nerisSelectionPadding(1200), { top:70, right:70, bottom:320, left:70 });
+  assert.deepEqual(nerisSelectionPadding(320), { top:26, right:26, bottom:140, left:26 });
+  assert.deepEqual(nerisSelectionPadding(720), { top:58, right:58, bottom:418, left:58 });
+  assert.deepEqual(nerisSelectionPadding(1200), { top:70, right:70, bottom:470, left:70 });
   assert.deepEqual(nerisSelectionPadding(), nerisSelectionPadding(720));
 });
 
