@@ -53,7 +53,8 @@ export function createNerisDepartmentSearch(Search, view, layer) {
       outFields: ['*'],
       exactMatch: false,
       suggestionsEnabled: true,
-      minSuggestCharacters: 2
+      minSuggestCharacters: 2,
+      zoomScale: 50000
     }]
   });
 }

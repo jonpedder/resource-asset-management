@@ -8,7 +8,7 @@ import { DEFAULT_NERIS_RINGS_MILES, DEFAULT_SELECTED_NERIS_RINGS_MILES, NERIS_AV
 import { browserLocationSupport, requestBrowserPosition } from './browser-location.js?v=20261106-1';
 import { filterNerisApparatusTypes, reconcileNerisApparatusSelection } from './neris-filter.js?v=20261106-1';
 import { NERIS_HOVER_LAYER_TITLE, bindNerisCandidateHover, clearNerisCandidateHover } from './neris-hover.js?v=20261107-1';
-import { addNerisDepartmentLayer, createNerisDepartmentLayer, createNerisDepartmentSearch, NERIS_DEPARTMENT_TITLE } from './neris-reference.js?v=20261108-1';
+import { addNerisDepartmentLayer, createNerisDepartmentLayer, createNerisDepartmentSearch, NERIS_DEPARTMENT_TITLE } from './neris-reference.js?v=20261108-2';
 
 const $ = (id) => document.getElementById(id);
 const state = { config: null, view: null, resourceLayer: null, facilityLayer: null, nerisDepartmentLayer: null, selectionHighlight: null, resources: [], facilities: [], requests: [], selected: null, selectedFacility: null, user: null, requestPoll: null, portalInfo: null, neris: null, nerisOrigin: null, nerisCandidates: [], nerisApparatusTypes: [], selectedNerisApparatusTypes: new Set(), selectedNeris: null, nerisPreSelectionViewpoint: null, nerisSelectionId: 0 };

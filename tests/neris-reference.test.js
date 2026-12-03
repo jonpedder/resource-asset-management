@@ -71,6 +71,7 @@ test('builds dedicated department Search source for all required fields while la
   assert.deepEqual(search.sources[0].searchFields, [...NERIS_DEPARTMENT_SEARCH_FIELDS]);
   assert.equal(search.sources[0].displayField, 'name');
   assert.deepEqual(search.sources[0].outFields, ['*']);
+  assert.equal(search.sources[0].zoomScale, 50000);
   assert.equal(layer.visible, false);
 });
 
