@@ -127,7 +127,7 @@ test('Help, docs, styles, and cache versions document both export modes',async()
   assert.match(svg,/Download complete guide PDF/);
   assert.match(svg,/Download this section PDF/);
   assert.match(html,/styles\/app\.css\?v=20261119-1/);
-  assert.match(html,/src\/settings\.js\?v=20261119-1/);
+  assert.match(html,/src\/settings\.js\?v=20261214-2/);
   assert.match(html,/settings-help\.svg\?v=20261119-1/);
   assert.match(settings,/help-export\.js\?v=20261119-1/);
 });
