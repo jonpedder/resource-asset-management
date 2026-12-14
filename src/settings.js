@@ -56,7 +56,7 @@ export function initializeHelpExports(){
 for(const key of ['preferences','configuration','help','video'])$(`${key}Tab`).onclick=()=>setTab(key);
 function helpTarget(hash=location.hash){if(!/^#help-[a-z0-9-]+$/i.test(hash))return null;return document.querySelector(hash);}
 function revealHelpTarget(hash=location.hash,{scroll=true}={}){const card=helpTarget(hash);if(card?.tagName!=='DETAILS')return null;card.open=true;if(scroll)requestAnimationFrame(()=>card.scrollIntoView({behavior:'smooth',block:'start'}));return card;}
-document.querySelectorAll('.help-nav a').forEach(link=>link.onclick=()=>{setTab('help');revealHelpTarget(link.hash);});
+document.querySelectorAll('.help-nav a').forEach(link=>link.onclick=event=>{event.preventDefault();setTab('help');history.pushState(null,'',link.hash);revealHelpTarget(link.hash);});
 $('previewLogo').onclick=()=>{const url=$('logo').value.trim();if(url&&!/^https:\/\//i.test(url))return logoPreview('', 'Logo URL must use HTTPS.');logoPreview(url,url?'Logo URL ready to save.':'Default EOC mark selected.');};
 $('clearLogo').onclick=()=>{$('logo').value='';$('logoUpload').value='';logoPreview('','Default EOC mark selected.');};
 $('logoUpload').onchange=event=>{const file=event.target.files?.[0];if(!file)return;if(!/^image\/(png|jpeg|gif|webp)$/.test(file.type)||file.size>307200){event.target.value='';return logoPreview('','Choose a PNG, JPEG, GIF, or WebP no larger than 300 KB.');}const reader=new FileReader();reader.onload=()=>{$('logo').value='';logoPreview(String(reader.result),'Uploaded logo ready to save.');};reader.readAsDataURL(file);};
@@ -64,7 +64,7 @@ $('save').onclick=()=>{try{const v=values();validate(v);saveConfigOverrides(v);t
 $('reset').onclick=()=>{clearConfigOverrides();toast('Browser overrides removed. Reloading…');setTimeout(()=>location.reload(),500);};
 initializeHelpExports();
 const tabForHash=(hash=location.hash)=>hash==='#demo-video-guide'?'video':hash==='#help'||hash.startsWith('#help-')?'help':hash==='#configuration'?'configuration':'preferences';
-function applyHashNavigation(){const tab=tabForHash();setTab(tab);if(tab==='help')revealHelpTarget(location.hash);}
+function applyHashNavigation(){const hash=location.hash,tab=tabForHash(hash);setTab(tab);if(tab==='help'&&hash.startsWith('#help-')){history.replaceState(null,'',hash);revealHelpTarget(hash);}}
 applyHashNavigation();
 window.addEventListener('hashchange',applyHashNavigation);
 (async()=>{try{populate(await loadConfig());}catch(e){toast(e.message,'error');}})();

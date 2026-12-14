@@ -84,7 +84,7 @@ test('final cache generation is coherent across entry points, Help assets, and m
   for(const html of [index,approval,help])assert.match(html,/styles\/app\.css\?v=20261119-1/);
   assert.match(index,/src\/app\.js\?v=20261119-1/);
   assert.match(approval,/src\/approval\.js\?v=20261119-1/);
-  assert.match(help,/src\/settings\.js\?v=20261214-2/);
+  assert.match(help,/src\/settings\.js\?v=20261214-3/);
   for(const asset of ['operations-workspace','neris-search-contact','neris-discovery-workflow','neris-report-workflow','approval-workspace','report-samples','settings-help']){
     assert.match(help,new RegExp(`${asset}\\.svg\\?v=20261119-1`));
     assert.match(settings,new RegExp(`'${asset}':'\\./assets/help/${asset}\\.svg\\?v=20261119-1'`));

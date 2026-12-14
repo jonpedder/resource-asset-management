@@ -9,7 +9,8 @@ const [settings, html] = await Promise.all([
 
 test('Help topic hashes remain on the Help tab and reveal the requested section', () => {
   assert.match(settings, /hash==='#help'\|\|hash\.startsWith\('#help-'\)\?'help'/);
-  assert.match(settings, /function applyHashNavigation\(\)\{const tab=tabForHash\(\);setTab\(tab\);if\(tab==='help'\)revealHelpTarget\(location\.hash\);\}/);
+  assert.match(settings, /function applyHashNavigation\(\)\{const hash=location\.hash,tab=tabForHash\(hash\);setTab\(tab\);if\(tab==='help'&&hash\.startsWith\('#help-'\)\)\{history\.replaceState\(null,'',hash\);revealHelpTarget\(hash\);\}\}/);
+  assert.match(settings, /event\.preventDefault\(\);setTab\('help'\);history\.pushState\(null,'',link\.hash\);revealHelpTarget\(link\.hash\)/);
   assert.match(settings, /window\.addEventListener\('hashchange',applyHashNavigation\)/);
   assert.match(settings, /card\.open=true/);
   assert.match(settings, /card\.scrollIntoView\(\{behavior:'smooth',block:'start'\}\)/);
