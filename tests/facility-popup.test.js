@@ -40,7 +40,7 @@ test('creates reusable ArcGIS custom popup content',()=>{
 
 test('facility layer uses the styled popup and list selection opens it after navigation',()=>{
   assert.match(app,/createFacilityPopupContent/);
-  assert.match(app,/facilitiesLayer\.popupTemplate=new PopupTemplate\(\{title:'Facility: \{SiteName\}',content:\[createFacilityPopupContent\(\{CustomContent\}\)\]/);
+  assert.match(app,/facilitiesLayer\.popupTemplate=new PopupTemplate\(\{title:'Facility details',content:\[createFacilityPopupContent\(\{CustomContent\}\)\]/);
   assert.match(app,/await state\.view\.goTo\([\s\S]*await state\.view\.openPopup\(\{features:\[feature\],location:feature\.geometry\}\)/);
   assert.match(css,/\.facility-popup__hero/);
   assert.match(css,/\.facility-popup__status--available/);
