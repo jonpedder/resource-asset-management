@@ -114,7 +114,7 @@ test('builds one 4.33 Search with portal locators first and compact NERIS source
 test('registers one combined Search Expand, reuses the raw station layer, and protects resource click selection', () => {
   assert.match(appSource, /window\.__esriLayers\[NERIS_DEPARTMENT_TITLE\]=nerisDepartmentLayer/);
   assert.match(appSource, /const nerisStations=createNerisStationSearchLayer\(FeatureLayer,cfg\.neris,stationContactContent,stationEquipmentContent\)/);
-  assert.match(appSource, /const search=createCombinedMapSearch\(Search,view,nerisDepartmentLayer,nerisStations,\{departmentContactContent,stationContactContent,stationEquipmentContent\}\)/);
+  assert.match(appSource, /const search=createCombinedMapSearch\(Search,view,nerisDepartmentLayer,nerisStations,\{departmentSummaryContent,departmentContactContent,stationContactContent,stationEquipmentContent\}\)/);
   assert.match(appSource, /searchExpand:new Expand\([^\n]*tooltip:'Search addresses and NERIS'/);
   assert.match(appSource, /view\.ui\.add\(\[widgets\.layers,widgets\.basemap,widgets\.bookmarks,widgets\.legend,widgets\.searchExpand\],'top-right'\)/);
   assert.match(appSource, /setupNeris\(\{[^\n]*stations:nerisStations,units:nerisUnitLayer,stationContactContent,stationEquipmentContent\}\)/);

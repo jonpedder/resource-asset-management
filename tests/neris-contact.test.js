@@ -158,7 +158,7 @@ test('static integration covers every NERIS popup, department ID propagation, sa
     readFile(new URL('styles/app.css',root),'utf8'), readFile(new URL('docs/operator-guide.md',root),'utf8'),
     readFile(new URL('settings.html',root),'utf8'), readFile(new URL('index.html',root),'utf8')
   ]);
-  assert.match(app, /appendNerisContactContent\(nerisDepartmentLayer\.popupTemplate,departmentContactContent\)/);
+  assert.match(app, /content:\[departmentSummaryContent,departmentContactContent\]/);
   assert.match(reference, /popupTemplate: departmentPopup/);
   assert.match(reference, /popupTemplate: stationPopupTemplate\(stationContactContent, stationEquipmentContent\)/);
   assert.match(reference, /popupTemplate: stationPopupTemplate\(contactContent, equipmentContent\)/);
@@ -183,8 +183,8 @@ test('static integration covers every NERIS popup, department ID propagation, sa
     assert.match(text, /phone(?: and |\/)email/i);
     assert.match(text, /operational availability/i);
   }
-  assert.match(index, /app\.js\?v=20261214-4/);
-  assert.match(index, /app\.css\?v=20261214-4/);
+  assert.match(index, /app\.js\?v=20261214-5/);
+  assert.match(index, /app\.css\?v=20261214-5/);
   assert.match(app, /neris-contact\.js\?v=20261113-2/);
   assert.match(reference, /neris-contact\.js\?v=20261113-2/);
 });

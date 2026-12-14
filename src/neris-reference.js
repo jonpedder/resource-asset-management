@@ -74,10 +74,10 @@ export function createNerisStationSearchLayer(FeatureLayer, config, contactConte
   });
 }
 
-export function createCombinedMapSearch(Search, view, departmentLayer, stationLayer, { departmentContactContent, stationContactContent, stationEquipmentContent } = {}) {
+export function createCombinedMapSearch(Search, view, departmentLayer, stationLayer, { departmentSummaryContent, departmentContactContent, stationContactContent, stationEquipmentContent } = {}) {
   const departmentPopup = appendNerisContactContent({
     title: 'NERIS Fire Department: {name}',
-    content: [{
+    content: departmentSummaryContent ? [departmentSummaryContent] : [{
       type: 'fields',
       fieldInfos: [
         { fieldName: 'neris_id', label: 'NERIS department ID' },
