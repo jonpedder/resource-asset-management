@@ -117,7 +117,7 @@ test('registers one combined Search Expand, reuses the raw station layer, and pr
   assert.match(appSource, /const search=createCombinedMapSearch\(Search,view,nerisDepartmentLayer,nerisStations,\{departmentSummaryContent,departmentContactContent,stationContactContent,stationEquipmentContent\}\)/);
   assert.match(appSource, /searchExpand:new Expand\([^\n]*tooltip:'Search addresses and NERIS'/);
   assert.match(appSource, /view\.ui\.add\(\[widgets\.layers,widgets\.basemap,widgets\.bookmarks,widgets\.legend,widgets\.searchExpand\],'top-right'\)/);
-  assert.match(appSource, /setupNeris\(\{[^\n]*stations:nerisStations,units:nerisUnitLayer,stationContactContent,stationEquipmentContent\}\)/);
+  assert.match(appSource, /setupNeris\(\{[^\n]*stations:nerisStations,units:nerisUnitLayer,stationContactContent,stationEquipmentContent,apparatusPopupContent\}\)/);
   assert.match(appSource, /state\.view\.map\.addMany\(\[ringGraphics,stationLayer,selectionGraphics,hoverGraphics\]\)/);
   assert.match(appSource, /window\.__esriWidgets=widgets/);
   assert.match(appSource, /if\(state\.nerisDepartmentLayer\?\.visible\)[\s\S]*referenceHit[\s\S]*return;[\s\S]*include:\[resource\]/);

@@ -201,9 +201,9 @@ export function buildNerisMailtoUrl(input = {}, bodyInput) {
   return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(String(body).replace(/\r?\n/g, '\r\n'))}`;
 }
 
-export function nerisPopupTemplateSpec(contactContent) {
+export function nerisPopupTemplateSpec(contactContent, apparatusContent, equipmentContent) {
   const popupTemplate = {
-    title: 'NERIS apparatus: {UnitDesignation}',
+    title: apparatusContent ? 'NERIS apparatus details' : 'NERIS apparatus: {UnitDesignation}',
     outFields: ['*'],
     actions: [{ id: NERIS_CREATE_EMAIL_ACTION_ID, title: 'Create email', className: 'esri-icon-envelope' }],
     expressionInfos: [
@@ -223,7 +223,7 @@ export function nerisPopupTemplateSpec(contactContent) {
         expression: `return '${NERIS_AVAILABILITY}';`
       }
     ],
-    content: [{
+    content: apparatusContent ? [apparatusContent] : [{
       type: 'fields',
       fieldInfos: [
         { fieldName: 'UnitDesignation', label: 'Unit designation' },
@@ -238,6 +238,7 @@ export function nerisPopupTemplateSpec(contactContent) {
     }]
   };
   if (contactContent && typeof contactContent === 'object' && typeof contactContent.creator === 'function') popupTemplate.content.push(contactContent);
+  if (equipmentContent && typeof equipmentContent === 'object' && typeof equipmentContent.creator === 'function') popupTemplate.content.push(equipmentContent);
   return popupTemplate;
 }
 
