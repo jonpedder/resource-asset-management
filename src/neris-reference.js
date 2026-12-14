@@ -1,4 +1,5 @@
 import { appendNerisContactContent } from './neris-contact.js?v=20261113-2';
+import { appendNerisEquipmentContent } from './neris-equipment.js?v=20261214-1';
 import { nerisDepartmentRenderer, nerisDepartmentSymbol, nerisStationSymbol } from './neris-symbols.js?v=20261113-2';
 
 export const NERIS_DEPARTMENT_TITLE = 'NERIS Fire Departments';
@@ -44,7 +45,7 @@ export function addNerisDepartmentLayer(map, layer) {
   return index;
 }
 
-function stationPopupTemplate(contactContent) {
+function stationPopupTemplate(contactContent, equipmentContent) {
   const popupTemplate = {
     title: 'NERIS Fire Station: {station_name}',
     content: [{
@@ -58,21 +59,22 @@ function stationPopupTemplate(contactContent) {
       ]
     }]
   };
-  return appendNerisContactContent(popupTemplate, contactContent);
+  appendNerisContactContent(popupTemplate, contactContent);
+  return appendNerisEquipmentContent(popupTemplate, equipmentContent);
 }
 
-export function createNerisStationSearchLayer(FeatureLayer, config, contactContent) {
+export function createNerisStationSearchLayer(FeatureLayer, config, contactContent, equipmentContent) {
   const root = config.serviceUrl.replace(/\/$/, '');
   return new FeatureLayer({
     url: `${root}/${config.stationLayerId ?? 1}`,
     title: NERIS_STATION_TITLE,
     outFields: ['*'],
     popupEnabled: true,
-    popupTemplate: stationPopupTemplate(contactContent)
+    popupTemplate: stationPopupTemplate(contactContent, equipmentContent)
   });
 }
 
-export function createCombinedMapSearch(Search, view, departmentLayer, stationLayer, { departmentContactContent, stationContactContent } = {}) {
+export function createCombinedMapSearch(Search, view, departmentLayer, stationLayer, { departmentContactContent, stationContactContent, stationEquipmentContent } = {}) {
   const departmentPopup = appendNerisContactContent({
     title: 'NERIS Fire Department: {name}',
     content: [{
@@ -117,7 +119,7 @@ export function createCombinedMapSearch(Search, view, departmentLayer, stationLa
       minSuggestCharacters: 2,
       zoomScale: 24000,
       resultSymbol: nerisStationSymbol(28),
-      popupTemplate: stationPopupTemplate(stationContactContent)
+      popupTemplate: stationPopupTemplate(stationContactContent, stationEquipmentContent)
     });
   search.activeSourceIndex = 0;
   return search;
