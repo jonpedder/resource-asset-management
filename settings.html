@@ -1,6 +1,16 @@
 <!doctype html>
-<html lang="en" class="calcite-mode-dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#003b5c"><title>Settings & Help | Resource Request System</title><link rel="stylesheet" href="./styles/app.css?v=20261119-1"></head>
+<html lang="en" class="calcite-mode-dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#003b5c"><title>Settings & Help | Resource Request System</title><link rel="stylesheet" href="./styles/app.css?v=20261119-1"><link rel="stylesheet" href="styles/auth-gate.css"><script src="https://js.arcgis.com/4.33/"></script></head>
 <body>
+  <section id="authGate" class="auth-gate" aria-labelledby="authGateTitle">
+    <div class="auth-gate-card">
+      <h1 id="authGateTitle">Sign in to continue</h1>
+      <p>Sign in with ArcGIS to open the Resource Request System.</p>
+      <button id="authGateButton" type="button" disabled>Sign in</button>
+      <p id="authGateError" class="auth-gate-error" role="alert"></p>
+    </div>
+  </section>
+  <div id="appContent" inert>
+
   <a class="skip-link" href="#main">Skip to settings</a>
   <header class="app-header">
     <a class="brand" href="./index.html" aria-label="Resource Request System home">
@@ -42,4 +52,4 @@
 <details id="help-trouble" class="help-card"><summary>Troubleshooting</summary><h4>Sign-in does not complete</h4><p>Verify the portal URL, OAuth client ID, registered redirect URI, account access, and item sharing.</p><h4>Resources, facilities, or the map do not load</h4><p>Confirm the Web Map and feature service are shared with the signed-in user, the configured layer indexes are correct, and Resources and Facilities are enabled under Configuration.</p><h4>A workflow action is unavailable</h4><p>Read the diagnostic in Workflow Actions. The request must contain a WFMJobId, have IntegrationState set to Linked, match the job's resource_request.globalid property, and expose a supported current step.</p><h4>The request says “Workflow job is not linked”</h4><p>Review its Integration State and Integration Error. Failed or reconciliation-required records need administrator attention or replacement; a blank WFMJobId must not be guessed or manually fabricated.</p><h4>An email shows blank request values</h4><p>Confirm the job contains resource_request.request_title and resource_request.incident_name extended-property values and that the Send Email subject and body are configured as Arcade expressions.</p><h4>A PDF does not download</h4><p>Confirm browser downloads are allowed. Resource Report, Audit History, and Help PDFs download directly and do not require popups. If an external agency logo cannot be loaded, the report uses the EOC fallback mark.</p></details>
 </div></div></section>
 <section id="videoPanel" class="settings-panel" role="tabpanel" aria-labelledby="videoTab" hidden><div id="demo-video-guide" class="cfg-card"><h2>Resource Request demonstration</h2><p class="cfg-note">Watch the Resource Request demonstration hosted in Esri Microsoft 365. An authorized Esri account may be required.</p><p><strong>Resource Request (Part2).mp4</strong></p><p><a id="demoVideoLink" class="btn btn-primary" href="https://esriis-my.sharepoint.com/:v:/g/personal/jon7912_esri_com/IQAkOwOhRA0cQbGxpHmi--ONAbksixAyZDQZNATZdiGwTKY?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&amp;e=RaJEGQ" target="_blank" rel="noopener">Open Demo Video - Esri Access ↗</a></p></div></section>
-</section><footer class="settings-actions"><button id="reset" class="btn btn-quiet" type="button">Reset to defaults</button><button id="save" class="btn btn-primary" type="button">Save &amp; reload</button></footer></main><div class="toast-region" id="toastRegion" aria-live="polite"></div><script type="module" src="./src/settings.js?v=20261214-3"></script></body></html>
+</section><footer class="settings-actions"><button id="reset" class="btn btn-quiet" type="button">Reset to defaults</button><button id="save" class="btn btn-primary" type="button">Save &amp; reload</button></footer></main><div class="toast-region" id="toastRegion" aria-live="polite"></div></div><script type="module" src="./src/settings-auth.js"></script><script type="module" src="./src/settings.js?v=20261214-3"></script></body></html>

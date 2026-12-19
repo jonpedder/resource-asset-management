@@ -3,6 +3,7 @@ import { applyPresentation } from './presentation.js';
 import { loadPdfLogo } from './audit-pdf.js?v=20261029-8';
 import { buildHelpPdf } from './help-pdf.js?v=20261119-1';
 import { ensureHelpSectionToolbar, helpPdfFilename, helpTopicFromCard, runHelpPdfExport } from './help-export.js?v=20261119-1';
+import { assertHostedConfig } from './teams-child.js';
 
 const $=id=>document.getElementById(id);
 let config;
@@ -60,7 +61,7 @@ document.querySelectorAll('.help-nav a').forEach(link=>link.onclick=event=>{even
 $('previewLogo').onclick=()=>{const url=$('logo').value.trim();if(url&&!/^https:\/\//i.test(url))return logoPreview('', 'Logo URL must use HTTPS.');logoPreview(url,url?'Logo URL ready to save.':'Default EOC mark selected.');};
 $('clearLogo').onclick=()=>{$('logo').value='';$('logoUpload').value='';logoPreview('','Default EOC mark selected.');};
 $('logoUpload').onchange=event=>{const file=event.target.files?.[0];if(!file)return;if(!/^image\/(png|jpeg|gif|webp)$/.test(file.type)||file.size>307200){event.target.value='';return logoPreview('','Choose a PNG, JPEG, GIF, or WebP no larger than 300 KB.');}const reader=new FileReader();reader.onload=()=>{$('logo').value='';logoPreview(String(reader.result),'Uploaded logo ready to save.');};reader.readAsDataURL(file);};
-$('save').onclick=()=>{try{const v=values();validate(v);saveConfigOverrides(v);toast('Settings saved. Reloading…');setTimeout(()=>location.reload(),650);}catch(e){toast(e.message,'error');}};
+$('save').onclick=()=>{try{const v=values();validate(v);assertHostedConfig(v);saveConfigOverrides(v);toast('Settings saved. Reloading…');setTimeout(()=>location.reload(),650);}catch(e){toast(e.message,'error');}};
 $('reset').onclick=()=>{clearConfigOverrides();toast('Browser overrides removed. Reloading…');setTimeout(()=>location.reload(),500);};
 initializeHelpExports();
 const tabForHash=(hash=location.hash)=>hash==='#demo-video-guide'?'video':hash==='#help'||hash.startsWith('#help-')?'help':hash==='#configuration'?'configuration':'preferences';
