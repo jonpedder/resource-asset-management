@@ -1,4 +1,4 @@
-import { configureGate, showSignedIn as showGateSignedIn, showSignedOut as showGateSignedOut } from './auth-gate.js';
+import { configureGate, showSignedIn as showGateSignedIn, showSignedOut as showGateSignedOut } from './auth-gate.js?v=20261229-1';
 import { assertHostedConfig, isHostedPage, notifyHostSignOut } from './teams-child.js';
 import { loadConfig } from './config.js';
 import { WorkflowClient, workflowBaseUrl, jobExtendedProperty } from './workflow-client.js?v=20261030-10';

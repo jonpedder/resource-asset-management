@@ -8,14 +8,21 @@
   <link rel="stylesheet" href="https://js.arcgis.com/4.33/esri/themes/dark/main.css">
   <link rel="stylesheet" href="./styles/app.css?v=20261214-8">
   <script src="https://js.arcgis.com/4.33/"></script>
-  <link rel="stylesheet" href="styles/auth-gate.css">
+  <link rel="stylesheet" href="styles/auth-gate.css?v=20261229-1">
 </head>
 <body>
-  <section id="authGate" class="auth-gate" aria-labelledby="authGateTitle">
+  <section id="authGate" class="auth-gate" data-state="checking" aria-label="ArcGIS sign-in">
     <div class="auth-gate-card">
-      <h1 id="authGateTitle">Sign in to continue</h1>
-      <p>Sign in with ArcGIS to open the Resource Request System.</p>
-      <button id="authGateButton" type="button" disabled>Sign in</button>
+      <div class="auth-gate-checking" role="status">
+        <div class="auth-gate-spinner" aria-hidden="true"></div>
+        <h1>Opening Resource Request System</h1>
+        <p>Checking your ArcGIS session…</p>
+      </div>
+      <div class="auth-gate-signin">
+        <h1 id="authGateTitle">Sign in to continue</h1>
+        <p>Sign in with ArcGIS to open the Resource Request System.</p>
+        <button id="authGateButton" type="button" disabled>Sign in</button>
+      </div>
       <p id="authGateError" class="auth-gate-error" role="alert"></p>
     </div>
   </section>
@@ -150,6 +157,6 @@
 
   <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
   </div>
-<script type="module" src="./src/app.js?v=20261214-8"></script>
+<script type="module" src="./src/app.js?v=20261229-2"></script>
 </body>
 </html>

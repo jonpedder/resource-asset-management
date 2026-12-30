@@ -1,5 +1,5 @@
 import { loadConfig } from './config.js';
-import { configureGate, showSignedIn, showSignedOut } from './auth-gate.js';
+import { configureGate, showSignedIn, showSignedOut } from './auth-gate.js?v=20261229-1';
 import { assertHostedConfig, isHostedPage } from './teams-child.js';
 
 async function initialize() {
