@@ -4,7 +4,7 @@ import { loadPdfLogo } from './audit-pdf.js?v=20261029-8';
 import { buildHelpPdf } from './help-pdf.js?v=20261119-1';
 import { ensureHelpSectionToolbar, helpPdfFilename, helpTopicFromCard, runHelpPdfExport } from './help-export.js?v=20261119-1';
 import { assertHostedConfig } from './teams-child.js';
-import { initializeGuidedTour, startGuidedTour } from './guided-tour.js';
+import { initializeGuidedTour, startGuidedTour } from './guided-tour.js?v=20261230-1';
 
 const $=id=>document.getElementById(id);
 let config;
@@ -69,6 +69,6 @@ const tabForHash=(hash=location.hash)=>hash==='#demo-video-guide'?'video':hash==
 function applyHashNavigation(){const hash=location.hash,tab=tabForHash(hash);setTab(tab);if(tab==='help'&&hash.startsWith('#help-')){history.replaceState(null,'',hash);revealHelpTarget(hash);}}
 applyHashNavigation();
 window.addEventListener('hashchange',applyHashNavigation);
-$('startResourceRequestTour').addEventListener('click',startGuidedTour);
+for(const id of ['startResourceRequestTour','helpStartResourceRequestTour'])$(id)?.addEventListener('click',startGuidedTour);
 initializeGuidedTour({page:'settings'});
 (async()=>{try{populate(await loadConfig());}catch(e){toast(e.message,'error');}})();

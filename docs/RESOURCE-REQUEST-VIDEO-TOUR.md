@@ -12,7 +12,7 @@
 
 ## Tour design
 
-The tour contains **24 concise steps** across Operations Map, Request Approval, and Settings & Help. It stores only an active step index and launcher id while crossing app pages. Exit and Finish clear that state.
+The tour contains **24 concise steps** across Operations Map, Request Approval, and Settings & Help. It can be launched from either the existing Demo Video tab or the prominent Interactive guided tour banner at the top of Help & How-to; the video remains only in its separate tab. It stores the active step index and the exact launcher id while crossing app pages. Exit and Finish return to Settings & Help, reveal the launcher's tab, restore focus to the launcher actually used, and clear the temporary state.
 
 Spoken narration is optional and defaults to **off**. It uses only the browser Web Speech API. Mark is preferred in this order: same-language Natural/Neural/Enhanced/Premium Mark, ordinary same-language Mark, then another same-language or browser-default voice. A deliberate voice selection wins. Users can turn narration on or off, choose a voice, Preview it, and Replay the current step. Speech uses rate `0.95`, cancels on every step change, page navigation, Exit, Finish, narration-off, and unload, and degrades to complete visible text when unsupported.
 
@@ -43,7 +43,7 @@ Spoken narration is optional and defaults to **off**. It uses only the browser W
 | 21 | 12:15 | Workflow progress | Map the recorded Workflow Manager diagram to current lifecycle | Highlights the current in-app representation. |
 | 22 | 13:45 | Configuration | Review connections and protected workflow identifiers | Reveals Configuration only; never saves, resets, or reconnects. |
 | 23 | 14:30 | Help & How-to | Find operating guidance and safeguards | Reveals Help only; never exports a PDF. |
-| 24 | 14:55 | Demo Video | Finish, revisit, or open the reference video manually | External video opening remains manual. |
+| 24 | 14:55 | Demo Video, with Help launcher fallback | Finish, revisit, or open the reference video manually | External video opening remains manual; focus returns to the launcher actually used. |
 
 ## Safety contract
 

@@ -38,7 +38,7 @@ test('targets, fallback arrays, function targets, bounded wait, and graceful mis
 test('safe reveal actions never invoke production or billable controls',async()=>{
   const source=await readFile(new URL('src/guided-tour.js',root),'utf8');
   for(const action of ['resources','resourceRecord','approvalRecord','information','map','configuration','help','video'])assert.match(source,new RegExp(`${action}:async`));
-  assert.doesNotMatch(source,/\bfetch\s*\(|applyEdits|addFeatures|updateFeatures|deleteFeatures|completeStep|finishStep|addressToLocations|locationToAddress|route\.solve|showOpenFilePicker|\.requestSubmit\(|getCurrentPosition|buildAuditPdf|buildResourceReportPdf/);
+  assert.doesNotMatch(source,/\bfetch\s*\(|applyEdits|addFeatures|updateFeatures|deleteFeatures|completeStep|finishStep|addressToLocations|locationToAddress|route\.solve|showOpenFilePicker|\.requestSubmit\(|getCurrentPosition|getUserMedia|permissions\.request|buildAuditPdf|buildResourceReportPdf/);
   assert.doesNotMatch(source,/click\(['"](?:submitRequest|executeAction|save|reset|locateAddress|nerisLocate|nerisDiscover|exportReportButton|auditCsv|auditPdf|downloadHelpPdf|logoUpload)['"]\)/);
   assert.match(source,/first visible record/);
   assert.match(source,/never generates or downloads/);
@@ -63,8 +63,14 @@ test('cross-page progress, controls, focus restoration, responsive layout, and r
   assert.match(source,/event\.key==='Escape'/);
   assert.match(source,/event\.key==='ArrowRight'&&event\.altKey/);
   assert.match(source,/event\.key==='ArrowLeft'&&event\.altKey/);
-  assert.match(source,/launcherId/);
-  assert.match(source,/\?\.focus\(\)/);
+  assert.match(source,/LAUNCHER_IDS=new Set\(\[DEFAULT_LAUNCHER_ID,HELP_LAUNCHER_ID\]\)/);
+  assert.match(source,/event\?\.currentTarget\?\.id\|\|document\.activeElement\?\.id/);
+  assert.match(source,/writeState\(\{active:false,index,launcherId,restoreFocus:true\}\)/);
+  assert.match(source,/tourFocus=1/);
+  assert.match(source,/restoreDeferredLauncher\(page\)/);
+  assert.match(source,/click\(id===HELP_LAUNCHER_ID\?'helpTab':'videoTab'\)/);
+  assert.match(source,/launcher\.focus\(\)/);
+  assert.match(source,/target:\['#demo-video-guide','#helpStartResourceRequestTour','#videoTab'\]/);
   assert.match(source,/Video reference ·/);
   assert.match(source,/Step \$\{index\+1\} of/);
   assert.match(css,/\.guided-tour-target/);
@@ -88,11 +94,25 @@ test('narration is opt-in and cancels on steps, navigation, exit, finish, off, a
   assert.match(source,/Spoken narration is not supported by this browser/);
 });
 
-test('launch control and all three page initializers are connected',async()=>{
+test('tour-participating pages use the current JavaScript and CSS cache buster',async()=>{
+  const pages=await Promise.all(['index.html','approval.html','settings.html'].map(path=>readFile(new URL(path,root),'utf8')));
+  for(const html of pages)assert.match(html,/styles\/app\.css\?v=20261230-1/);
+  assert.match(pages[0],/src\/app\.js\?v=20261230-1/);
+  assert.match(pages[1],/src\/approval\.js\?v=20261230-1/);
+  assert.match(pages[2],/src\/settings\.js\?v=20261230-1/);
+  const modules=await Promise.all(['src/app.js','src/approval.js','src/settings.js'].map(path=>readFile(new URL(path,root),'utf8')));
+  for(const source of modules)assert.match(source,/guided-tour\.js\?v=20261230-1/);
+});
+
+test('both discoverable launch controls and all three page initializers are connected',async()=>{
   const [html,settings,app,approval,docs]=await Promise.all(['settings.html','src/settings.js','src/app.js','src/approval.js','docs/RESOURCE-REQUEST-VIDEO-TOUR.md'].map(path=>readFile(new URL(path,root),'utf8')));
   assert.match(html,/id="startResourceRequestTour"/);
   assert.match(html,/Start video-aligned guided tour/);
-  assert.match(settings,/startResourceRequestTour'\)\.addEventListener\('click',startGuidedTour\)/);
+  assert.match(html,/class="help-tour-banner"[\s\S]*id="helpStartResourceRequestTour"[\s\S]*Start interactive guided tour/);
+  assert.match(html,/separate <a href="#demo-video-guide">Demo Video tab<\/a>/);
+  assert.equal((html.match(/id="demoVideoLink"/g)||[]).length,1);
+  assert.match(settings,/\['startResourceRequestTour','helpStartResourceRequestTour'\]/);
+  assert.match(settings,/addEventListener\('click',startGuidedTour\)/);
   assert.match(settings,/initializeGuidedTour\(\{page:'settings'\}\)/);
   assert.match(app,/initializeGuidedTour\(\{page:'main'\}\)/);
   assert.match(approval,/initializeGuidedTour\(\{page:'approval'\}\)/);

@@ -3,7 +3,12 @@ import { GUIDED_TOUR_TARGET_WAIT_MS, waitForTarget } from './guided-tour-target.
 import { cancelGuidedTourNarration, createGuidedTourNarration } from './guided-tour-narration.js';
 
 const STORAGE_KEY='resource-request-guided-tour-v1';
+const DEFAULT_LAUNCHER_ID='startResourceRequestTour';
+const HELP_LAUNCHER_ID='helpStartResourceRequestTour';
+const LAUNCHER_IDS=new Set([DEFAULT_LAUNCHER_ID,HELP_LAUNCHER_ID]);
 const PAGE_URLS={main:'./index.html?tour=1',approval:'./approval.html?tour=1',settings:'./settings.html?tour=1#demo-video-guide'};
+const launcherIdFrom=value=>LAUNCHER_IDS.has(value)?value:DEFAULT_LAUNCHER_ID;
+const launcherHash=id=>id===HELP_LAUNCHER_ID?'#help':'#demo-video-guide';
 
 export const guidedTourSteps=[
   {page:'main',chapter:'Orientation',video:'00:15',target:'.brand',title:'Welcome and safety boundary',text:'This video-aligned tour explains the production Resource Request System without submitting requests, completing workflow actions, saving settings, generating reports, opening file pickers, uploading files, geocoding, routing, or consuming credits. Those operations always remain manual.',narration:"Welcome. This tour follows the Resource Request demonstration while keeping production safe. It won't submit, approve, save, upload, locate, route, or generate anything for you."},
@@ -29,7 +34,7 @@ export const guidedTourSteps=[
   {page:'approval',chapter:'Audit & lifecycle',video:'12:15',target:'#requestProgress',title:'Follow the full lifecycle',text:'The recorded Workflow Manager diagram corresponds to submission, logistics review, approval or denial, sourcing, mobilization, deployment, return, restock, notification, and closeout. The in-app progress strip presents the current verified position.',narration:"The workflow spans submission, review, decision, sourcing, mobilization, deployment, return, restock, notification, and closeout. The progress strip shows this request's verified position."},
   {page:'settings',chapter:'Configuration',video:'13:45',target:['#configurationPanel .cfg-card','#configurationTab'],title:'Review deployment configuration',text:'Configuration exposes portal, OAuth client, Web Map, feature service, layer indexes, visibility, and read-only Workflow identifiers. The tour reveals this panel but never saves, resets, reconnects, or changes production configuration.',narration:"Configuration shows the portal, map, service, layers, visibility, and protected workflow identifiers. This tour only reveals the panel; it never saves, resets, reconnects, or changes production settings.",action:'configuration'},
   {page:'settings',chapter:'Help & demo',video:'14:30',target:['#helpPanel .help-nav','#helpTab'],title:'Use Help & How-to',text:'Help documents the Operations workspace, requests, approvals, lifecycle, reports, settings, safeguards, and troubleshooting. PDF controls remain manual because report generation is outside the tour.',narration:"Help and How-to covers operations, requests, approvals, lifecycle, reports, settings, safeguards, and troubleshooting. Its PDF controls remain manual.",action:'help'},
-  {page:'settings',chapter:'Complete',video:'14:55',target:['#demo-video-guide','#videoTab'],title:'Tour complete',text:'Demo Video now provides this guided-tour launcher and the authenticated SharePoint reference video. Select Finish to close, Back to review, or Exit at any time; returning to Operations remains your choice.',narration:"You've reached the end of the guided sequence. Finish to close it, go Back to review a step, or Exit at any time. Returning to Operations remains your choice.",action:'video'}
+  {page:'settings',chapter:'Complete',video:'14:55',target:['#demo-video-guide','#helpStartResourceRequestTour','#videoTab'],title:'Tour complete',text:'Demo Video provides the authenticated SharePoint reference video, and Help & How-to provides another guided-tour launcher. Select Finish to close, Back to review, or Exit at any time; returning to Operations remains your choice.',narration:"You've reached the end of the guided sequence. Finish to close it, go Back to review a step, or Exit at any time. Returning to Operations remains your choice.",action:'video'}
 ];
 
 const readStoredState=()=>{try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||null;}catch{return null;}};
@@ -38,7 +43,7 @@ const writeState=state=>localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
 const updateState=patch=>writeState({...readStoredState(),...patch});
 const clearState=()=>localStorage.removeItem(STORAGE_KEY);
 
-export function startGuidedTour(){cancelGuidedTourNarration();writeState({active:true,index:0,launcherId:document.activeElement?.id||'startResourceRequestTour'});location.assign(appPageUrl(PAGE_URLS.main));}
+export function startGuidedTour(event){cancelGuidedTourNarration();const launcherId=launcherIdFrom(event?.currentTarget?.id||document.activeElement?.id);writeState({active:true,index:0,launcherId});location.assign(appPageUrl(PAGE_URLS.main));}
 
 const click=id=>document.getElementById(id)?.click();
 const clickFirst=selector=>{const node=document.querySelector(selector);node?.click();return node;};
@@ -54,8 +59,24 @@ const safeActions={
 };
 async function runHook(hook,context={}){if(!hook)return;const action=typeof hook==='string'?safeActions[hook]:hook;if(typeof action==='function')await action(context);}
 function navigateToStep(index,narration){narration?.cancel();cancelGuidedTourNarration();const step=guidedTourSteps[index];updateState({active:true,index});location.assign(appPageUrl(PAGE_URLS[step.page]));}
+function focusLauncher(launcherId){
+  const id=launcherIdFrom(launcherId),launcher=document.getElementById(id);
+  if(!launcher)return false;
+  click(id===HELP_LAUNCHER_ID?'helpTab':'videoTab');
+  launcher.focus();
+  return document.activeElement===launcher;
+}
+function restoreDeferredLauncher(page){
+  const stored=readStoredState();
+  if(page!=='settings'||stored?.active||!stored?.restoreFocus)return false;
+  const launcherId=launcherIdFrom(stored.launcherId);
+  clearState();
+  requestAnimationFrame(()=>focusLauncher(launcherId));
+  return true;
+}
 
 export function initializeGuidedTour({page}){
+  if(restoreDeferredLauncher(page))return null;
   const stored=readState();if(!stored)return null;
   let index=Math.max(0,Math.min(guidedTourSteps.length-1,Number(stored.index)||0));
   const narration=createGuidedTourNarration();
@@ -90,7 +111,7 @@ export function initializeGuidedTour({page}){
   if(narration.supported)narrationStatus.textContent=narration.getPreferences().enabled?'Narration is on. Mark is preferred when installed; otherwise a same-language or browser-default voice is used. Select Replay if another click is required.':'Narration is off. Mark is preferred when installed; otherwise a same-language or browser-default voice is used.';
   const render=async({speak=false}={})=>{narration.cancel();const version=++renderVersion,step=guidedTourSteps[index];if(step.page!==page){navigateToStep(index,narration);return;}cleanupHighlight();progress.textContent=`${step.chapter} · Step ${index+1} of ${guidedTourSteps.length}`;video.textContent=step.video?`Video reference · ${step.video}`:'';video.hidden=!step.video;title.textContent=step.title;copy.textContent=step.text;back.disabled=index===0;next.textContent=index===guidedTourSteps.length-1?'Finish':'Next';hint.textContent='Preparing highlighted control…';if(speak&&narrationActivated&&narration.getPreferences().enabled){narration.speak(currentNarration());narrationStatus.textContent='Speaking the current step. You can turn narration off at any time.';}await runHook(step.action,{step,index});await runHook(step.before,{step,index});const target=await waitForTarget(step.target,{timeoutMs:GUIDED_TOUR_TARGET_WAIT_MS});if(version!==renderVersion)return;highlighted=target;if(highlighted){highlighted.classList.add('guided-tour-target');const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;highlighted.scrollIntoView({behavior:reduced?'auto':'smooth',block:'center',inline:'nearest'});hint.textContent='Gold and white outline = current control';}else hint.textContent='This control is unavailable in the current data or layout. You can continue safely.';updateState({active:true,index});setTimeout(()=>{if(version===renderVersion)next.focus();},180);};
   const beforeUnload=()=>narration.cancel();window.addEventListener('beforeunload',beforeUnload);
-  const stop=()=>{renderVersion++;cleanupHighlight();narration.cancel();narration.destroy();unsubscribeVoices();const launcherId=readStoredState()?.launcherId;clearState();document.body.classList.remove('guided-tour-active');root.remove();window.removeEventListener('keydown',keydown);window.removeEventListener('beforeunload',beforeUnload);(document.getElementById(launcherId)||document.getElementById('startResourceRequestTour')||document.querySelector('a[href*="settings.html"]'))?.focus();};
+  const stop=()=>{renderVersion++;cleanupHighlight();narration.cancel();narration.destroy();unsubscribeVoices();const launcherId=launcherIdFrom(readStoredState()?.launcherId);document.body.classList.remove('guided-tour-active');root.remove();window.removeEventListener('keydown',keydown);window.removeEventListener('beforeunload',beforeUnload);if(focusLauncher(launcherId)){clearState();return;}writeState({active:false,index,launcherId,restoreFocus:true});location.assign(appPageUrl(`./settings.html?tourFocus=1${launcherHash(launcherId)}`));};
   narrationToggle.addEventListener('click',event=>{if(event.isTrusted===false)return;narration.cancel();const enabled=!narration.getPreferences().enabled;narration.setEnabled(enabled);narrationActivated=enabled;updateNarrationControls();if(enabled){narration.speak(currentNarration());narrationStatus.textContent='Narration is on and speaking the current step.';}else narrationStatus.textContent='Narration is off. Visible instructions remain available.';});
   replay.addEventListener('click',event=>{if(event.isTrusted===false)return;narration.cancel();narrationActivated=true;narrationStatus.textContent=narration.speak(currentNarration())?'Replaying the current step.':'Speech could not begin. Try Replay again or continue with visible instructions.';});
   preview.addEventListener('click',event=>{if(event.isTrusted===false)return;narration.cancel();narrationActivated=true;if(narration.speak('This is the selected voice for Resource Request tour narration.',{force:true}))narrationStatus.textContent='Previewing the selected voice.';});

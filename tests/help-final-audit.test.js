@@ -81,11 +81,10 @@ test('all high-resolution report paths and dimensions are stated without obsolet
 });
 
 test('final cache generation is coherent across entry points, Help assets, and modified module imports',()=>{
-  assert.match(index,/styles\/app\.css\?v=20261214-8/);
-  for(const html of [approval,help])assert.match(html,/styles\/app\.css\?v=20261119-1/);
-  assert.match(index,/src\/app\.js\?v=20261229-2/);
-  assert.match(approval,/src\/approval\.js\?v=20261229-1/);
-  assert.match(help,/src\/settings\.js\?v=20261214-3/);
+  for(const html of [index,approval,help])assert.match(html,/styles\/app\.css\?v=20261230-1/);
+  assert.match(index,/src\/app\.js\?v=20261230-1/);
+  assert.match(approval,/src\/approval\.js\?v=20261230-1/);
+  assert.match(help,/src\/settings\.js\?v=20261230-1/);
   for(const asset of ['operations-workspace','neris-search-contact','neris-discovery-workflow','neris-report-workflow','approval-workspace','report-samples','settings-help']){
     assert.match(help,new RegExp(`${asset}\\.svg\\?v=20261119-1`));
     assert.match(settings,new RegExp(`'${asset}':'\\./assets/help/${asset}\\.svg\\?v=20261119-1'`));
