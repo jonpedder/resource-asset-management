@@ -17,6 +17,15 @@ export function assertHostedConfig(config) {
   }
 }
 
+export function appPageUrl(target) {
+  const url = new URL(target, location.href);
+  if (isHostedPage() && url.origin === location.origin && pagePaths.includes(url.pathname)) {
+    url.searchParams.set('arcgis-auth-origin', location.origin);
+    url.searchParams.set('arcgis-auth-portal', portal);
+  }
+  return url.href;
+}
+
 export function notifyHostSignOut() {
   if (!isHostedPage()) return false;
   window.parent.postMessage({ type: signOutType }, location.origin);

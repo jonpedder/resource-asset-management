@@ -9,7 +9,17 @@ let click;
 globalThis.location = new URL(`${origin}${basePath}index.html?arcgis-auth-origin=${encodeURIComponent(origin)}&arcgis-auth-portal=${encodeURIComponent(portal)}`);
 globalThis.window = { parent: { postMessage: (...args) => messages.push(args) } };
 globalThis.document = { addEventListener: (type, handler) => { if (type === 'click') click = handler; } };
-const { assertHostedConfig, isHostedPage, notifyHostSignOut } = await import('../src/teams-child.js');
+const { appPageUrl, assertHostedConfig, isHostedPage, notifyHostSignOut } = await import('../src/teams-child.js');
+
+test('appPageUrl keeps host authentication parameters for scripted navigation to app pages only', () => {
+  const url = new URL(appPageUrl('./settings.html?tourFocus=1#help-tour'));
+  assert.equal(url.pathname, `${basePath}settings.html`);
+  assert.equal(url.searchParams.get('tourFocus'), '1');
+  assert.equal(url.searchParams.get('arcgis-auth-origin'), origin);
+  assert.equal(url.searchParams.get('arcgis-auth-portal'), portal);
+  assert.equal(url.hash, '#help-tour');
+  assert.equal(appPageUrl('https://elsewhere.test/index.html'), 'https://elsewhere.test/index.html');
+});
 
 test('preserves host authentication parameters and fragments on internal navigation only', () => {
   const anchor = { href: `${origin}${basePath}settings.html?view=help#help-example` };
