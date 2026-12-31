@@ -1,4 +1,4 @@
-import { appPageUrl } from './teams-child.js';
+import { appPageUrl } from './teams-child.js?v=20261230-2';
 import { GUIDED_TOUR_TARGET_WAIT_MS, waitForTarget } from './guided-tour-target.js';
 import { cancelGuidedTourNarration, createGuidedTourNarration } from './guided-tour-narration.js';
 

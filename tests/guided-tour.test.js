@@ -96,12 +96,12 @@ test('narration is opt-in and cancels on steps, navigation, exit, finish, off, a
 
 test('tour-participating pages use the current JavaScript and CSS cache buster',async()=>{
   const pages=await Promise.all(['index.html','approval.html','settings.html'].map(path=>readFile(new URL(path,root),'utf8')));
-  for(const html of pages)assert.match(html,/styles\/app\.css\?v=20261230-1/);
-  assert.match(pages[0],/src\/app\.js\?v=20261230-1/);
-  assert.match(pages[1],/src\/approval\.js\?v=20261230-1/);
-  assert.match(pages[2],/src\/settings\.js\?v=20261230-1/);
+  for(const html of pages)assert.match(html,/styles\/app\.css\?v=20261230-2/);
+  assert.match(pages[0],/src\/app\.js\?v=20261230-2/);
+  assert.match(pages[1],/src\/approval\.js\?v=20261230-2/);
+  assert.match(pages[2],/src\/settings\.js\?v=20261230-2/);
   const modules=await Promise.all(['src/app.js','src/approval.js','src/settings.js'].map(path=>readFile(new URL(path,root),'utf8')));
-  for(const source of modules)assert.match(source,/guided-tour\.js\?v=20261230-1/);
+  for(const source of modules)assert.match(source,/guided-tour\.js\?v=20261230-2/);
 });
 
 test('both discoverable launch controls and all three page initializers are connected',async()=>{

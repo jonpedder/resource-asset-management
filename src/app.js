@@ -1,5 +1,5 @@
 import { configureGate, showSignedIn as showGateSignedIn, showSignedOut as showGateSignedOut } from './auth-gate.js?v=20261229-1';
-import { assertHostedConfig, isHostedPage, notifyHostSignOut } from './teams-child.js';
+import { assertHostedConfig, isHostedPage, notifyHostSignOut } from './teams-child.js?v=20261230-2';
 import { loadConfig } from './config.js?v=20261108-1';
 import { createLinkedRequest } from './request-saga.js?v=20261029-1';
 import { applyPresentation } from './presentation.js';
@@ -22,7 +22,7 @@ import { NERIS_REPORT_MAP_HEIGHT, NERIS_REPORT_MAP_WIDTH, calculateScaleBar, com
 import { reportMapScreenshotOptions, screenshotDataUrlToImage } from './report-map-quality.js?v=20261119-1';
 import { buildNerisApparatusReport } from './neris-apparatus-report.js?v=20261109-1';
 import { updateNerisHeaderCounts } from './neris-counts.js?v=20261109-1';
-import { initializeGuidedTour } from './guided-tour.js?v=20261230-1';
+import { initializeGuidedTour } from './guided-tour.js?v=20261230-2';
 
 const $ = (id) => document.getElementById(id);
 const state = { config: null, view: null, resourceLayer: null, facilityLayer: null, nerisDepartmentLayer: null, selectionHighlight: null, resources: [], facilities: [], requests: [], selected: null, selectedFacility: null, user: null, requestPoll: null, portalInfo: null, neris: null, nerisOrigin: null, nerisCandidates: [], nerisApparatusTypes: [], selectedNerisApparatusTypes: new Set(), selectedNeris: null, nerisPreSelectionViewpoint: null, nerisSelectionId: 0, nerisPopupActionHandle: null };

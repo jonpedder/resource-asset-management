@@ -43,7 +43,7 @@ test('three accessible versioned NERIS illustrations are embedded and included b
   assert.match(settings,/helpTopicFromCard/);
   assert.match(settings,/imageUrls:helpImageUrls,loadImage:loadPdfLogo/);
   assert.match(html,/all three annotated NERIS workflow screenshots/);
-  assert.match(html,/styles\/app\.css\?v=20261230-1/);
-  assert.match(html,/src\/settings\.js\?v=20261230-1/);
+  assert.match(html,/styles\/app\.css\?v=20261230-2/);
+  assert.match(html,/src\/settings\.js\?v=20261230-2/);
   assert.match(settings,/help-pdf\.js\?v=20261119-1/);
 });

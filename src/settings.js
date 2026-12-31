@@ -3,8 +3,8 @@ import { applyPresentation } from './presentation.js';
 import { loadPdfLogo } from './audit-pdf.js?v=20261029-8';
 import { buildHelpPdf } from './help-pdf.js?v=20261119-1';
 import { ensureHelpSectionToolbar, helpPdfFilename, helpTopicFromCard, runHelpPdfExport } from './help-export.js?v=20261119-1';
-import { assertHostedConfig } from './teams-child.js';
-import { initializeGuidedTour, startGuidedTour } from './guided-tour.js?v=20261230-1';
+import { assertHostedConfig } from './teams-child.js?v=20261230-2';
+import { initializeGuidedTour, startGuidedTour } from './guided-tour.js?v=20261230-2';
 
 const $=id=>document.getElementById(id);
 let config;

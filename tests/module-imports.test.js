@@ -24,7 +24,7 @@ test('every relative named import in src resolves to an export of the target mod
   for (const file of files) {
     const source = await readFile(new URL(file, srcDir), 'utf8');
     for (const [, list, specifier] of source.matchAll(importPattern)) {
-      const target = await readFile(new URL(specifier, new URL(file, srcDir)), 'utf8');
+      const target = await readFile(new URL(specifier.split('?')[0], new URL(file, srcDir)), 'utf8');
       const exports = exportedNames(target);
       for (const entry of list.split(',')) {
         const name = entry.trim().split(/\s+as\s+/)[0];

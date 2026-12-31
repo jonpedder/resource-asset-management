@@ -100,6 +100,6 @@ test('Help and operator guide document high-resolution coverage and cache-busted
     assert.match(text, /2400×980/);
     assert.match(text, /2430×990/);
   }
-  assert.match(indexHtml, /src\/app\.js\?v=20261230-1/);
-  assert.match(approvalHtml, /src\/approval\.js\?v=20261230-1/);
+  assert.match(indexHtml, /src\/app\.js\?v=20261230-2/);
+  assert.match(approvalHtml, /src\/approval\.js\?v=20261230-2/);
 });
